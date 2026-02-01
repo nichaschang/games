@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Friday 魯賓遜漂流記</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app-container">
+  <!-- 左側面板 - 玩家狀態 -->
+  <aside id="left-panel">
+    <div class="left-section player-status">
+      <h3>玩家狀態</h3>
+
+      <!-- 生命值 -->
+      <div class="status-block life-block">
+        <div class="status-icon">❤️</div>
+        <div class="status-info">
+          <span class="status-label">生命值</span>
+          <span id="life-display" class="status-value life-value">20</span>
+        </div>
+        <div class="life-bar">
+          <div id="life-bar-fill" class="life-bar-fill" style="width: 90%"></div>
+        </div>
+      </div>
+
+      <!-- 階段 -->
+      <div class="status-block phase-block">
+        <div class="status-icon">🎯</div>
+        <div class="status-info">
+          <span class="status-label">當前階段</span>
+          <span id="phase-display" class="status-value phase-green">綠色</span>
+        </div>
+        <div class="phase-progress">
+          <div class="phase-dot active green"></div>
+          <div class="phase-connector"></div>
+          <div class="phase-dot yellow"></div>
+          <div class="phase-connector"></div>
+          <div class="phase-dot red"></div>
+          <div class="phase-connector"></div>
+          <div class="phase-dot pirate"></div>
+        </div>
+      </div>
+
+      <!-- 難度 -->
+      <div class="status-block difficulty-block">
+        <div class="status-icon">⚙️</div>
+        <div class="status-info">
+          <span class="status-label">難度等級</span>
+          <span id="difficulty-display" class="status-value">第 1 級</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 牌堆狀態 -->
+    <div class="left-section deck-status">
+      <h3>牌堆狀態</h3>
+
+      <div class="deck-stat-item robinson">
+        <span class="deck-stat-icon">🃏</span>
+        <span class="deck-stat-label">Robinson</span>
+        <span id="left-robinson-count" class="deck-stat-value">18</span>
+      </div>
+
+      <div class="deck-stat-item discard">
+        <span class="deck-stat-icon">📤</span>
+        <span class="deck-stat-label">棄牌堆</span>
+        <span id="left-discard-count" class="deck-stat-value">0</span>
+      </div>
+
+      <div class="deck-stat-item hazard">
+        <span class="deck-stat-icon">⚔️</span>
+        <span class="deck-stat-label">危險牌</span>
+        <span id="left-hazard-count" class="deck-stat-value">30</span>
+      </div>
+
+      <div class="deck-stat-item aging">
+        <span class="deck-stat-icon">💀</span>
+        <span class="deck-stat-label">老化牌</span>
+        <span id="left-aging-count" class="deck-stat-value">10</span>
+      </div>
+    </div>
+
+    <!-- 海盜進度 -->
+    <div class="left-section pirate-status">
+      <h3>海盜進度</h3>
+      <div class="pirate-progress">
+        <div class="pirate-slot" id="pirate-slot-1">
+          <span class="pirate-icon">🏴‍☠️</span>
+          <span class="pirate-label">海盜 1</span>
+          <span class="pirate-state">未挑戰</span>
+        </div>
+        <div class="pirate-slot" id="pirate-slot-2">
+          <span class="pirate-icon">🏴‍☠️</span>
+          <span class="pirate-label">海盜 2</span>
+          <span class="pirate-state">未挑戰</span>
+        </div>
+      </div>
+      <div class="victory-condition">
+        <small>擊敗 2 位海盜即可獲勝</small>
+      </div>
+    </div>
+  </aside>
+
+  <div id="game-container">
+    <!-- 海盜區 -->
+    <section id="pirate-area">
+      <h2>海盜</h2>
+      <div id="pirate-cards">
+        <div class="card pirate-card" id="pirate-1">
+          <div class="card-inner">
+            <div class="card-face card-back">?</div>
+          </div>
+        </div>
+        <div class="card pirate-card" id="pirate-2">
+          <div class="card-inner">
+            <div class="card-face card-back">?</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 危險區 -->
+    <section id="hazard-area">
+      <div id="hazard-deck-container">
+        <div class="deck" id="hazard-deck">
+          <div class="deck-count">
+            <span id="hazard-count">30</span>
+          </div>
+          <div class="deck-label">危險牌堆</div>
+        </div>
+      </div>
+      <div id="hazard-display">
+        <div id="hazard-choices" class="hidden">
+          <p class="instruction">選擇一張危險卡面對：</p>
+          <div id="hazard-choice-cards"></div>
+        </div>
+        <div id="current-hazard" class="hidden">
+          <div class="card hazard-card" id="active-hazard">
+            <div class="card-inner">
+              <div class="card-face card-front">
+                <div class="hazard-name"></div>
+                <div class="hazard-values">
+                  <span class="hazard-value green">0</span>
+                  <span class="hazard-value yellow">0</span>
+                  <span class="hazard-value red">0</span>
+                </div>
+                <div class="hazard-free-cards">免費: <span>0</span></div>
+                <div class="hazard-reward">
+                  <div class="reward-label">獎勵</div>
+                  <div class="reward-value">+0</div>
+                  <div class="reward-ability"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div id="battle-info">
+            <div class="battle-stat">
+              <span class="label">需求值</span>
+              <span id="required-value" class="value">0</span>
+            </div>
+            <div class="battle-stat">
+              <span class="label">當前戰鬥值</span>
+              <span id="current-fighting-value" class="value">0</span>
+            </div>
+            <div class="battle-stat">
+              <span class="label">差距</span>
+              <span id="battle-difference" class="value">0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 戰鬥區 -->
+    <section id="battle-area">
+      <h2>戰鬥卡</h2>
+      <div id="played-cards">
+        <!-- 已出的戰鬥卡會在這裡顯示 -->
+      </div>
+    </section>
+
+    <!-- Robinson 牌堆區 -->
+    <section id="robinson-area">
+      <div id="robinson-deck-container">
+        <div class="deck" id="robinson-deck">
+          <div class="deck-count">
+            <span id="robinson-count">18</span>
+          </div>
+          <div class="deck-label">Robinson 牌堆</div>
+        </div>
+        <div class="deck clickable" id="robinson-discard" title="點擊查看棄牌堆">
+          <div class="deck-count">
+            <span id="discard-count">0</span>
+          </div>
+          <div class="deck-label">棄牌堆</div>
+          <div class="deck-hint">點擊查看</div>
+        </div>
+      </div>
+      <div id="action-buttons">
+        <button id="btn-draw-hazard" class="btn btn-primary">抽危險卡</button>
+        <button id="btn-draw-card" class="btn btn-primary hidden">抽戰鬥卡</button>
+        <button id="btn-end-battle" class="btn btn-success hidden">結束戰鬥</button>
+        <button id="btn-give-up" class="btn btn-danger hidden">放棄戰鬥</button>
+      </div>
+    </section>
+
+    <!-- 訊息區 -->
+    <section id="message-area">
+      <div id="game-message">點擊「抽危險卡」開始遊戲</div>
+    </section>
+  </div>
+
+  <!-- 右側面板 -->
+  <aside id="side-panel">
+    <!-- 遊戲日誌 -->
+    <div id="game-log" class="side-section">
+      <div class="section-header" data-toggle="log-content">
+        <h3>遊戲記錄</h3>
+        <div class="header-actions">
+          <button id="btn-clear-log" class="btn-small">清除</button>
+          <span class="toggle-icon">▼</span>
+        </div>
+      </div>
+      <div id="log-content" class="section-content">
+        <!-- 日誌項目會在這裡顯示 -->
+      </div>
+    </div>
+
+    <!-- 規則說明 -->
+    <div id="game-rules" class="side-section">
+      <div class="section-header" data-toggle="rules-content">
+        <h3>規則說明</h3>
+        <div class="header-actions">
+          <a href="rules.html" target="_blank" class="btn-small btn-rules">完整規則</a>
+          <span class="toggle-icon">▼</span>
+        </div>
+      </div>
+      <div id="rules-content" class="section-content">
+        <!-- 遊戲流程 -->
+        <div class="rule-group">
+          <h4>遊戲流程</h4>
+          <ol class="rule-list">
+            <li>抽 2 張危險卡，選 1 張面對</li>
+            <li>抽戰鬥卡對抗危險值</li>
+            <li>免費抽卡用完後，每抽 1 張扣 1 生命</li>
+            <li>戰鬥值 ≥ 危險值 = 勝利，獲得獎勵卡</li>
+            <li>失敗則損失差額生命，可銷毀卡牌</li>
+          </ol>
+        </div>
+
+        <!-- 階段說明 -->
+        <div class="rule-group">
+          <h4>遊戲階段</h4>
+          <div class="phase-list">
+            <div class="phase-item phase-green-bg">
+              <span class="phase-dot green"></span>
+              <span>綠色 - 使用最低危險值</span>
+            </div>
+            <div class="phase-item phase-yellow-bg">
+              <span class="phase-dot yellow"></span>
+              <span>黃色 - 使用中間危險值</span>
+            </div>
+            <div class="phase-item phase-red-bg">
+              <span class="phase-dot red"></span>
+              <span>紅色 - 使用最高危險值</span>
+            </div>
+            <div class="phase-item phase-pirate-bg">
+              <span class="phase-dot pirate"></span>
+              <span>海盜 - 擊敗 2 位海盜獲勝</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 卡牌說明 -->
+        <div class="rule-group card-explain-section">
+          <h4>卡牌說明</h4>
+          <div class="card-diagram">
+            <div class="diagram-card">
+              <div class="diagram-name">卡牌名稱</div>
+              <div class="diagram-value">+2</div>
+              <div class="diagram-ability">能力</div>
+            </div>
+            <div class="diagram-labels">
+              <div class="diagram-label label-value">
+                <span class="label-arrow">←</span>
+                <span class="label-text"><strong>戰鬥值</strong><br>加總後對抗危險值</span>
+              </div>
+              <div class="diagram-label label-ability">
+                <span class="label-arrow">←</span>
+                <span class="label-text"><strong>能力</strong><br>點擊卡牌使用</span>
+              </div>
+            </div>
+          </div>
+          <div class="value-guide">
+            <div class="value-item positive">
+              <span class="value-badge">+1~+4</span>
+              <span>正面貢獻</span>
+            </div>
+            <div class="value-item neutral">
+              <span class="value-badge">0</span>
+              <span>無貢獻（可能有能力）</span>
+            </div>
+            <div class="value-item negative">
+              <span class="value-badge">-1~-3</span>
+              <span>負面拖累（弱卡/老化卡）</span>
+            </div>
+          </div>
+          <p class="card-tip">目標：獲得強卡、銷毀弱卡，提升牌組平均戰鬥值</p>
+        </div>
+
+        <!-- 卡牌能力 -->
+        <div class="rule-group">
+          <h4>卡牌能力</h4>
+          <table class="ability-table">
+            <tr>
+              <td class="ability-name">+1/+2 卡牌</td>
+              <td>免費多抽 1-2 張卡</td>
+            </tr>
+            <tr>
+              <td class="ability-name">+1/+2 生命</td>
+              <td>回復 1-2 點生命</td>
+            </tr>
+            <tr>
+              <td class="ability-name">銷毀</td>
+              <td>移除 1 張已出的卡（戰鬥值歸 0）</td>
+            </tr>
+            <tr>
+              <td class="ability-name">加倍</td>
+              <td>將 1 張卡的戰鬥值 ×2</td>
+            </tr>
+            <tr>
+              <td class="ability-name">複製</td>
+              <td>複製另一張卡的能力</td>
+            </tr>
+            <tr>
+              <td class="ability-name">階段 -1</td>
+              <td>危險值降一階段（黃→綠）</td>
+            </tr>
+            <tr>
+              <td class="ability-name">交換</td>
+              <td>棄掉 1 張卡，抽 1 張新卡</td>
+            </tr>
+            <tr>
+              <td class="ability-name">停止</td>
+              <td>立即停止抽卡</td>
+            </tr>
+          </table>
+        </div>
+
+        <!-- 老化卡 -->
+        <div class="rule-group aging-section">
+          <div class="aging-header">
+            <span class="aging-icon">⚠</span>
+            <h4>老化卡（負面效果）</h4>
+          </div>
+          <div class="aging-warning">
+            <p><strong>觸發時機：</strong>當 Robinson 牌堆用盡需要重洗時</p>
+            <p><strong>效果：</strong>從老化牌堆抽 1 張加入棄牌堆，之後洗牌</p>
+          </div>
+          <div class="aging-effects">
+            <div class="aging-effect-item">
+              <span class="effect-icon">💀</span>
+              <div class="effect-content">
+                <span class="effect-name">-1/-2 生命</span>
+                <span class="effect-desc">戰鬥結束時額外扣除生命（無論勝負）</span>
+              </div>
+            </div>
+            <div class="aging-effect-item">
+              <span class="effect-icon">📉</span>
+              <div class="effect-content">
+                <span class="effect-name">最高=0</span>
+                <span class="effect-desc">你戰鬥值最高的卡變為 0</span>
+              </div>
+            </div>
+            <div class="aging-effect-item">
+              <span class="effect-icon">🛑</span>
+              <div class="effect-content">
+                <span class="effect-name">停止</span>
+                <span class="effect-desc">立即停止抽卡，無法繼續抽取</span>
+              </div>
+            </div>
+            <div class="aging-effect-item">
+              <span class="effect-icon">🔢</span>
+              <div class="effect-content">
+                <span class="effect-name">負戰鬥值</span>
+                <span class="effect-desc">老化卡通常有 -1 ~ -3 的戰鬥值</span>
+              </div>
+            </div>
+          </div>
+          <div class="aging-tip">
+            <strong>銷毀老化卡需要 2 點</strong>（普通卡只需 1 點）
+          </div>
+        </div>
+
+        <!-- 牌堆內容 -->
+        <div class="rule-group deck-content-section">
+          <h4>牌堆內容</h4>
+
+          <!-- 起始牌堆 -->
+          <div class="deck-info">
+            <div class="deck-info-header robinson-bg">
+              <span class="deck-icon">🃏</span>
+              <span>起始牌堆（18 張）</span>
+            </div>
+            <div class="deck-info-content">
+              <table class="deck-table">
+                <tr><td>吃東西</td><td>0</td><td>+1 生命</td><td>×2</td></tr>
+                <tr><td>分心</td><td>0/-1</td><td>無</td><td>×3</td></tr>
+                <tr><td>虛弱</td><td>-1</td><td>無</td><td>×3</td></tr>
+                <tr><td>專注</td><td>0</td><td>+1 卡牌</td><td>×3</td></tr>
+                <tr><td>意志力</td><td>+1</td><td>無</td><td>×3</td></tr>
+                <tr><td>天賦</td><td>+2</td><td>無</td><td>×2</td></tr>
+                <tr><td>勇氣</td><td>0</td><td>+2 卡牌</td><td>×1</td></tr>
+                <tr><td>智慧</td><td>0</td><td>交換</td><td>×1</td></tr>
+              </table>
+              <p class="deck-note">平均戰鬥值約 0，需透過遊戲強化</p>
+            </div>
+          </div>
+
+          <!-- 危險牌堆 -->
+          <div class="deck-info">
+            <div class="deck-info-header hazard-bg">
+              <span class="deck-icon">⚔️</span>
+              <span>危險牌堆（30 張）</span>
+            </div>
+            <div class="deck-info-content">
+              <p class="deck-desc">每張危險卡有：</p>
+              <ul class="deck-features">
+                <li><span class="feature-label">三階段危險值</span>綠/黃/紅</li>
+                <li><span class="feature-label">免費抽卡數</span>1-4 張</li>
+                <li><span class="feature-label">獎勵卡</span>擊敗後獲得</li>
+              </ul>
+              <p class="deck-note">獎勵卡通常比起始卡更強（+1~+4）</p>
+            </div>
+          </div>
+
+          <!-- 老化牌堆 -->
+          <div class="deck-info">
+            <div class="deck-info-header aging-bg">
+              <span class="deck-icon">💀</span>
+              <span>老化牌堆（9-11 張）</span>
+            </div>
+            <div class="deck-info-content">
+              <ul class="deck-features">
+                <li><span class="feature-label">戰鬥值</span>-1 ~ -3</li>
+                <li><span class="feature-label">負面能力</span>停止、扣血、最高=0</li>
+                <li><span class="feature-label">銷毀費用</span>2 點（較高）</li>
+              </ul>
+              <p class="deck-note">第 1 級難度移除「非常愚蠢」卡</p>
+            </div>
+          </div>
+
+          <!-- 海盜牌 -->
+          <div class="deck-info">
+            <div class="deck-info-header pirate-bg">
+              <span class="deck-icon">🏴‍☠️</span>
+              <span>海盜卡（隨機 2 張）</span>
+            </div>
+            <div class="deck-info-content">
+              <ul class="deck-features">
+                <li><span class="feature-label">危險值</span>14 ~ 35</li>
+                <li><span class="feature-label">免費抽卡</span>2-6 張</li>
+                <li><span class="feature-label">特殊能力</span>部分海盜有</li>
+              </ul>
+              <p class="deck-note">必須擊敗 2 位海盜才能獲勝</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 提示 -->
+        <div class="rule-group">
+          <h4>策略提示</h4>
+          <ul class="tip-list">
+            <li>故意輸掉戰鬥來銷毀弱卡是重要策略</li>
+            <li>點擊已出的卡牌可使用其能力</li>
+            <li>銷毀老化卡需要 2 點，普通卡 1 點</li>
+            <li>為海盜戰鬥保留足夠生命值</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </aside>
+  </div>
+
+    <!-- 模態框：查看棄牌堆 -->
+    <div id="modal-discard-view" class="modal hidden">
+      <div class="modal-content modal-large">
+        <h3>棄牌堆 (<span id="discard-view-count">0</span> 張)</h3>
+        <div id="discard-view-cards" class="card-grid">
+          <!-- 棄牌堆卡片會在這裡顯示 -->
+        </div>
+        <div id="discard-empty-msg" class="empty-msg hidden">棄牌堆是空的</div>
+        <button id="modal-discard-close" class="btn btn-primary">關閉</button>
+      </div>
+    </div>
+
+    <!-- 模態框：能力選擇 -->
+    <div id="modal-ability" class="modal hidden">
+      <div class="modal-content">
+        <h3 id="modal-ability-title">選擇目標卡牌</h3>
+        <div id="modal-ability-cards"></div>
+        <button id="modal-ability-cancel" class="btn">取消</button>
+      </div>
+    </div>
+
+    <!-- 模態框：銷毀卡牌 -->
+    <div id="modal-destroy" class="modal hidden">
+      <div class="modal-content">
+        <h3>銷毀卡牌</h3>
+        <p>你可以使用損失的生命值來銷毀卡牌</p>
+        <p>剩餘可用: <span id="destroy-points">0</span> 點</p>
+        <div id="modal-destroy-cards"></div>
+        <button id="modal-destroy-done" class="btn btn-primary">完成</button>
+      </div>
+    </div>
+
+    <!-- 模態框：遊戲結束 -->
+    <div id="modal-game-over" class="modal hidden">
+      <div class="modal-content">
+        <h3 id="game-over-title">遊戲結束</h3>
+        <p id="game-over-message"></p>
+        <div id="game-over-score"></div>
+        <button id="btn-restart" class="btn btn-primary">重新開始</button>
+      </div>
+    </div>
+
+    <!-- 模態框：難度選擇 -->
+    <div id="modal-difficulty" class="modal">
+      <div class="modal-content">
+        <h3>選擇難度</h3>
+        <div class="difficulty-options">
+          <button class="btn difficulty-btn" data-level="1">
+            <span class="difficulty-level">第 1 級</span>
+            <span class="difficulty-desc">入門難度（移除非常愚蠢卡）</span>
+          </button>
+          <button class="btn difficulty-btn" data-level="2">
+            <span class="difficulty-level">第 2 級</span>
+            <span class="difficulty-desc">標準難度</span>
+          </button>
+          <button class="btn difficulty-btn" data-level="3">
+            <span class="difficulty-level">第 3 級</span>
+            <span class="difficulty-desc">進階難度</span>
+          </button>
+          <button class="btn difficulty-btn" data-level="4">
+            <span class="difficulty-level">第 4 級</span>
+            <span class="difficulty-desc">專家難度（18 生命）</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

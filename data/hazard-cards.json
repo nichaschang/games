@@ -1,0 +1,154 @@
+{
+  "hazards": [
+    {
+      "id": "h001", "name": "探索島嶼", "freeCards": 1,
+      "hazardValues": { "green": 0, "yellow": 1, "red": 3 },
+      "reward": { "name": "探索者", "fightingValue": 1, "ability": "card+1", "abilityCount": 1, "destroyCost": 1 }
+    },
+    {
+      "id": "h002", "name": "探索島嶼", "freeCards": 1,
+      "hazardValues": { "green": 0, "yellow": 1, "red": 3 },
+      "reward": { "name": "探索者", "fightingValue": 0, "ability": "card+2", "abilityCount": 1, "destroyCost": 1 }
+    },
+    {
+      "id": "h003", "name": "進一步探索島嶼", "freeCards": 2,
+      "hazardValues": { "green": 1, "yellow": 3, "red": 6 },
+      "reward": { "name": "進階探索者", "fightingValue": 2, "ability": "card+1", "abilityCount": 1, "destroyCost": 1 }
+    },
+    {
+      "id": "h004", "name": "進一步探索島嶼", "freeCards": 2,
+      "hazardValues": { "green": 1, "yellow": 3, "red": 6 },
+      "reward": { "name": "進階探索者", "fightingValue": 1, "ability": "life+1", "abilityCount": 1, "destroyCost": 1 }
+    },
+    {
+      "id": "h005", "name": "原野食物", "freeCards": 1,
+      "hazardValues": { "green": 1, "yellow": 2, "red": 4 },
+      "reward": { "name": "採集者", "fightingValue": 0, "ability": "life+2", "abilityCount": 1, "destroyCost": 1 }
+    },
+    {
+      "id": "h006", "name": "原野食物", "freeCards": 1,
+      "hazardValues": { "green": 1, "yellow": 2, "red": 4 },
+      "reward": { "name": "採集者", "fightingValue": 1, "ability": "life+1", "abilityCount": 1, "destroyCost": 1 }
+    },
+    {
+      "id": "h007", "name": "尋找水源", "freeCards": 2,
+      "hazardValues": { "green": 0, "yellow": 1, "red": 3 },
+      "reward": { "name": "尋水者", "fightingValue": 0, "ability": "life+1", "abilityCount": 1, "destroyCost": 1 }
+    },
+    {
+      "id": "h008", "name": "尋找水源", "freeCards": 2,
+      "hazardValues": { "green": 0, "yellow": 1, "red": 3 },
+      "reward": { "name": "尋水者", "fightingValue": 1, "ability": null, "abilityCount": 0, "destroyCost": 1 }
+    },
+    {
+      "id": "h009", "name": "製作工具", "freeCards": 3,
+      "hazardValues": { "green": 2, "yellow": 4, "red": 7 },
+      "reward": { "name": "工匠", "fightingValue": 3, "ability": null, "abilityCount": 0, "destroyCost": 1 }
+    },
+    {
+      "id": "h010", "name": "製作工具", "freeCards": 3,
+      "hazardValues": { "green": 2, "yellow": 4, "red": 7 },
+      "reward": { "name": "工匠", "fightingValue": 2, "ability": "destroy", "abilityCount": 1, "destroyCost": 1 }
+    },
+    {
+      "id": "h011", "name": "建造營地", "freeCards": 2,
+      "hazardValues": { "green": 2, "yellow": 5, "red": 8 },
+      "reward": { "name": "建造者", "fightingValue": 3, "ability": "life+1", "abilityCount": 1, "destroyCost": 1 }
+    },
+    {
+      "id": "h012", "name": "建造營地", "freeCards": 2,
+      "hazardValues": { "green": 2, "yellow": 5, "red": 8 },
+      "reward": { "name": "建造者", "fightingValue": 2, "ability": "card+1", "abilityCount": 1, "destroyCost": 1 }
+    },
+    {
+      "id": "h013", "name": "建造小船", "freeCards": 4,
+      "hazardValues": { "green": 4, "yellow": 7, "red": 11 },
+      "reward": { "name": "造船者", "fightingValue": 4, "ability": "card+1", "abilityCount": 1, "destroyCost": 1 }
+    },
+    {
+      "id": "h014", "name": "建造小船", "freeCards": 4,
+      "hazardValues": { "green": 4, "yellow": 7, "red": 11 },
+      "reward": { "name": "造船者", "fightingValue": 3, "ability": "double", "abilityCount": 1, "destroyCost": 1 }
+    },
+    {
+      "id": "h015", "name": "野獸", "freeCards": 2,
+      "hazardValues": { "green": 3, "yellow": 5, "red": 8 },
+      "reward": { "name": "獵人", "fightingValue": 2, "ability": "card+2", "abilityCount": 1, "destroyCost": 1 }
+    },
+    {
+      "id": "h016", "name": "野獸", "freeCards": 2,
+      "hazardValues": { "green": 3, "yellow": 5, "red": 8 },
+      "reward": { "name": "獵人", "fightingValue": 3, "ability": "destroy", "abilityCount": 1, "destroyCost": 1 }
+    },
+    {
+      "id": "h017", "name": "食人族", "freeCards": 3,
+      "hazardValues": { "green": 5, "yellow": 8, "red": 12 },
+      "reward": { "name": "戰士", "fightingValue": 4, "ability": "destroy", "abilityCount": 1, "destroyCost": 1 }
+    },
+    {
+      "id": "h018", "name": "食人族", "freeCards": 3,
+      "hazardValues": { "green": 5, "yellow": 8, "red": 12 },
+      "reward": { "name": "戰士", "fightingValue": 4, "ability": "card+1", "abilityCount": 1, "destroyCost": 1 }
+    },
+    {
+      "id": "h019", "name": "沉船殘骸", "freeCards": 1,
+      "hazardValues": { "green": 0, "yellow": 2, "red": 5 },
+      "reward": { "name": "打撈者", "fightingValue": 1, "ability": "double", "abilityCount": 1, "destroyCost": 1 }
+    },
+    {
+      "id": "h020", "name": "沉船殘骸", "freeCards": 1,
+      "hazardValues": { "green": 0, "yellow": 2, "red": 5 },
+      "reward": { "name": "打撈者", "fightingValue": 0, "ability": "copy", "abilityCount": 1, "destroyCost": 1 }
+    },
+    {
+      "id": "h021", "name": "探索沉船", "freeCards": 3,
+      "hazardValues": { "green": 2, "yellow": 4, "red": 7 },
+      "reward": { "name": "潛水者", "fightingValue": 2, "ability": "life+2", "abilityCount": 1, "destroyCost": 1 }
+    },
+    {
+      "id": "h022", "name": "探索沉船", "freeCards": 3,
+      "hazardValues": { "green": 2, "yellow": 4, "red": 7 },
+      "reward": { "name": "潛水者", "fightingValue": 1, "ability": "copy", "abilityCount": 1, "destroyCost": 1 }
+    },
+    {
+      "id": "h023", "name": "陷阱", "freeCards": 2,
+      "hazardValues": { "green": 1, "yellow": 3, "red": 5 },
+      "reward": { "name": "陷阱專家", "fightingValue": 1, "ability": "exchange", "abilityCount": 2, "destroyCost": 1 }
+    },
+    {
+      "id": "h024", "name": "陷阱", "freeCards": 2,
+      "hazardValues": { "green": 1, "yellow": 3, "red": 5 },
+      "reward": { "name": "陷阱專家", "fightingValue": 2, "ability": "exchange", "abilityCount": 1, "destroyCost": 1 }
+    },
+    {
+      "id": "h025", "name": "學習知識", "freeCards": 2,
+      "hazardValues": { "green": 2, "yellow": 4, "red": 6 },
+      "reward": { "name": "學者", "fightingValue": 1, "ability": "step-1", "abilityCount": 1, "destroyCost": 1 }
+    },
+    {
+      "id": "h026", "name": "學習知識", "freeCards": 2,
+      "hazardValues": { "green": 2, "yellow": 4, "red": 6 },
+      "reward": { "name": "學者", "fightingValue": 2, "ability": "step-1", "abilityCount": 1, "destroyCost": 1 }
+    },
+    {
+      "id": "h027", "name": "練習戰鬥", "freeCards": 3,
+      "hazardValues": { "green": 3, "yellow": 6, "red": 9 },
+      "reward": { "name": "戰鬥大師", "fightingValue": 4, "ability": "exchange", "abilityCount": 1, "destroyCost": 1 }
+    },
+    {
+      "id": "h028", "name": "練習戰鬥", "freeCards": 3,
+      "hazardValues": { "green": 3, "yellow": 6, "red": 9 },
+      "reward": { "name": "戰鬥大師", "fightingValue": 3, "ability": "card+2", "abilityCount": 1, "destroyCost": 1 }
+    },
+    {
+      "id": "h029", "name": "偵查敵情", "freeCards": 2,
+      "hazardValues": { "green": 1, "yellow": 2, "red": 4 },
+      "reward": { "name": "偵查員", "fightingValue": 1, "ability": "card+1", "abilityCount": 1, "destroyCost": 1 }
+    },
+    {
+      "id": "h030", "name": "偵查敵情", "freeCards": 2,
+      "hazardValues": { "green": 1, "yellow": 2, "red": 4 },
+      "reward": { "name": "偵查員", "fightingValue": 0, "ability": "destroy", "abilityCount": 1, "destroyCost": 1 }
+    }
+  ]
+}

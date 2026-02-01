@@ -1,0 +1,825 @@
+/* === 規則頁面樣式 === */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --color-green: #4CAF50;
+  --color-yellow: #FFC107;
+  --color-red: #F44336;
+  --color-blue: #2196F3;
+  --color-purple: #9c27b0;
+  --color-dark: #1a1a2e;
+  --color-darker: #16213e;
+  --color-light: #f5f5f5;
+  --color-aging: #4a0080;
+  --radius: 8px;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: linear-gradient(135deg, var(--color-dark) 0%, var(--color-darker) 100%);
+  min-height: 100vh;
+  color: var(--color-light);
+  line-height: 1.6;
+}
+
+.rules-container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+/* === 返回按鈕 === */
+.back-btn {
+  display: inline-block;
+  padding: 10px 20px;
+  background: var(--color-blue);
+  color: #fff;
+  text-decoration: none;
+  border-radius: var(--radius);
+  font-weight: bold;
+  transition: all 0.2s ease;
+  margin-bottom: 20px;
+}
+
+.back-btn:hover {
+  background: #1976D2;
+  transform: translateY(-2px);
+}
+
+.back-btn.large {
+  padding: 15px 30px;
+  font-size: 16px;
+}
+
+/* === 標題區 === */
+.rules-header {
+  text-align: center;
+  padding: 40px 20px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: var(--radius);
+  margin-bottom: 30px;
+}
+
+.rules-header h1 {
+  font-size: 36px;
+  margin-bottom: 10px;
+  background: linear-gradient(90deg, var(--color-green), var(--color-blue));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.rules-header .subtitle {
+  font-size: 18px;
+  opacity: 0.8;
+  margin-bottom: 20px;
+}
+
+.game-info {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  flex-wrap: wrap;
+  font-size: 14px;
+  opacity: 0.7;
+}
+
+/* === 目錄 === */
+.toc {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: var(--radius);
+  padding: 20px 30px;
+  margin-bottom: 30px;
+}
+
+.toc h2 {
+  font-size: 16px;
+  margin-bottom: 15px;
+  color: var(--color-blue);
+}
+
+.toc ul {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 10px;
+}
+
+.toc a {
+  color: var(--color-light);
+  text-decoration: none;
+  padding: 8px 12px;
+  display: block;
+  border-radius: 4px;
+  transition: all 0.2s ease;
+  font-size: 14px;
+}
+
+.toc a:hover {
+  background: rgba(33, 150, 243, 0.2);
+  color: var(--color-blue);
+}
+
+/* === 區塊樣式 === */
+.rule-section {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: var(--radius);
+  padding: 30px;
+  margin-bottom: 20px;
+}
+
+.rule-section h2 {
+  font-size: 24px;
+  margin-bottom: 20px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--color-blue);
+  color: var(--color-blue);
+}
+
+.rule-section h3 {
+  font-size: 18px;
+  margin: 20px 0 15px;
+  color: var(--color-green);
+}
+
+.rule-section p {
+  margin-bottom: 15px;
+}
+
+.rule-section ul, .rule-section ol {
+  margin-left: 20px;
+  margin-bottom: 15px;
+}
+
+.rule-section li {
+  margin-bottom: 8px;
+}
+
+/* === 故事框 === */
+.story-box {
+  background: rgba(33, 150, 243, 0.1);
+  border-left: 4px solid var(--color-blue);
+  padding: 20px;
+  border-radius: 0 var(--radius) var(--radius) 0;
+  margin-bottom: 20px;
+  font-style: italic;
+}
+
+.goal-box {
+  background: rgba(76, 175, 80, 0.1);
+  border: 2px solid var(--color-green);
+  padding: 20px;
+  border-radius: var(--radius);
+  text-align: center;
+}
+
+.goal-box h3 {
+  margin-top: 0;
+  color: var(--color-green);
+}
+
+/* === 設置步驟 === */
+.setup-steps {
+  list-style: none;
+  margin-left: 0;
+  counter-reset: step;
+}
+
+.setup-steps li {
+  position: relative;
+  padding-left: 50px;
+  margin-bottom: 20px;
+  counter-increment: step;
+}
+
+.setup-steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 35px;
+  height: 35px;
+  background: var(--color-blue);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+}
+
+.setup-steps li strong {
+  display: block;
+  font-size: 16px;
+  margin-bottom: 5px;
+}
+
+.setup-steps li p {
+  margin: 0;
+  opacity: 0.9;
+  font-size: 14px;
+}
+
+/* === 步驟卡片 === */
+.step-card {
+  display: flex;
+  gap: 20px;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 15px;
+}
+
+.step-number {
+  width: 50px;
+  height: 50px;
+  background: var(--color-blue);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  font-weight: bold;
+  flex-shrink: 0;
+}
+
+.step-content {
+  flex: 1;
+}
+
+.step-content h3 {
+  margin-top: 0;
+}
+
+/* === 結果框 === */
+.result-box {
+  padding: 15px 20px;
+  border-radius: var(--radius);
+  margin: 15px 0;
+}
+
+.result-box.victory {
+  background: rgba(76, 175, 80, 0.15);
+  border-left: 4px solid var(--color-green);
+}
+
+.result-box.defeat {
+  background: rgba(244, 67, 54, 0.15);
+  border-left: 4px solid var(--color-red);
+}
+
+.result-box h4 {
+  margin-bottom: 10px;
+}
+
+.result-box.victory h4 {
+  color: var(--color-green);
+}
+
+.result-box.defeat h4 {
+  color: var(--color-red);
+}
+
+/* === 提示框 === */
+.tip-box {
+  background: rgba(255, 193, 7, 0.15);
+  border: 1px solid var(--color-yellow);
+  border-radius: var(--radius);
+  padding: 15px 20px;
+  margin-top: 20px;
+}
+
+.tip-box strong {
+  color: var(--color-yellow);
+}
+
+/* === 階段卡片 === */
+.phase-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 15px;
+}
+
+.phase-card {
+  padding: 20px;
+  border-radius: var(--radius);
+  text-align: center;
+}
+
+.phase-card.green {
+  background: rgba(76, 175, 80, 0.15);
+  border: 2px solid var(--color-green);
+}
+
+.phase-card.yellow {
+  background: rgba(255, 193, 7, 0.15);
+  border: 2px solid var(--color-yellow);
+}
+
+.phase-card.red {
+  background: rgba(244, 67, 54, 0.15);
+  border: 2px solid var(--color-red);
+}
+
+.phase-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+.phase-card.green .phase-icon { background: var(--color-green); }
+.phase-card.yellow .phase-icon { background: var(--color-yellow); color: #333; }
+.phase-card.red .phase-icon { background: var(--color-red); }
+
+.phase-card h3 {
+  margin: 10px 0;
+}
+
+.phase-card.green h3 { color: var(--color-green); }
+.phase-card.yellow h3 { color: var(--color-yellow); }
+.phase-card.red h3 { color: var(--color-red); }
+
+.phase-desc {
+  font-size: 13px;
+  opacity: 0.8;
+  margin-top: 10px;
+}
+
+/* === 老化區塊 === */
+.aging-section {
+  border: 2px solid var(--color-aging);
+  background: linear-gradient(135deg, rgba(74, 0, 128, 0.2) 0%, rgba(128, 0, 128, 0.1) 100%);
+}
+
+.aging-section h2 {
+  color: #e040fb;
+  border-bottom-color: var(--color-aging);
+}
+
+.warning-box {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  background: rgba(244, 67, 54, 0.15);
+  border: 1px solid var(--color-red);
+  border-radius: var(--radius);
+  padding: 15px 20px;
+  margin-bottom: 20px;
+}
+
+.warning-box.small {
+  padding: 12px 15px;
+  font-size: 14px;
+}
+
+.warning-icon {
+  font-size: 24px;
+  flex-shrink: 0;
+}
+
+.aging-steps {
+  background: rgba(0, 0, 0, 0.2);
+  padding: 20px 20px 20px 40px;
+  border-radius: var(--radius);
+  margin-bottom: 20px;
+}
+
+.info-box {
+  background: rgba(33, 150, 243, 0.1);
+  border-radius: var(--radius);
+  padding: 15px 20px;
+}
+
+/* === 牌堆內容區塊 === */
+.deck-detail {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: var(--radius);
+  padding: 25px;
+  margin-bottom: 20px;
+  border-left: 4px solid;
+}
+
+.deck-detail.robinson {
+  border-left-color: var(--color-green);
+}
+
+.deck-detail.hazard {
+  border-left-color: #8B4513;
+}
+
+.deck-detail.aging {
+  border-left-color: var(--color-purple);
+}
+
+.deck-detail.pirate {
+  border-left-color: var(--color-purple);
+}
+
+.deck-detail h3 {
+  margin-top: 0;
+  margin-bottom: 15px;
+}
+
+.deck-detail.robinson h3 { color: var(--color-green); }
+.deck-detail.hazard h3 { color: #DEB887; }
+.deck-detail.aging h3 { color: #e040fb; }
+.deck-detail.pirate h3 { color: var(--color-purple); }
+
+.deck-detail-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 15px 0;
+}
+
+.deck-detail-table th,
+.deck-detail-table td {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.deck-detail-table th {
+  background: rgba(0, 0, 0, 0.3);
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.deck-detail-table td:nth-child(2) {
+  font-weight: bold;
+  text-align: center;
+}
+
+.deck-detail-table tr.very-stupid {
+  background: rgba(244, 67, 54, 0.15);
+}
+
+.deck-detail-table tr.very-stupid td {
+  color: #ff8a80;
+}
+
+.deck-summary {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  margin-top: 15px;
+  padding-top: 15px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.summary-item {
+  padding: 8px 15px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius);
+  font-size: 13px;
+}
+
+.deck-features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 15px;
+  margin: 15px 0;
+}
+
+.feature-box {
+  background: rgba(0, 0, 0, 0.2);
+  padding: 15px;
+  border-radius: var(--radius);
+}
+
+.feature-title {
+  font-weight: 600;
+  margin-bottom: 10px;
+  color: var(--color-blue);
+}
+
+.feature-values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.phase-badge {
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.phase-badge.green {
+  background: var(--color-green);
+  color: #fff;
+}
+
+.phase-badge.yellow {
+  background: var(--color-yellow);
+  color: #333;
+}
+
+.phase-badge.red {
+  background: var(--color-red);
+  color: #fff;
+}
+
+/* === 能力表格 === */
+.ability-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 20px;
+}
+
+.ability-table th,
+.ability-table td {
+  padding: 12px 15px;
+  text-align: left;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.ability-table th {
+  background: rgba(0, 0, 0, 0.3);
+  font-weight: 600;
+}
+
+.ability-table.aging {
+  border: 1px solid var(--color-aging);
+}
+
+.ability-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.ability-badge.positive {
+  background: var(--color-green);
+  color: #fff;
+}
+
+.ability-badge.negative {
+  background: var(--color-red);
+  color: #fff;
+}
+
+.ability-badge.warning {
+  background: var(--color-yellow);
+  color: #333;
+}
+
+/* === 海盜區塊 === */
+.pirate-section {
+  border: 2px solid var(--color-purple);
+}
+
+.pirate-section h2 {
+  color: var(--color-purple);
+  border-bottom-color: var(--color-purple);
+}
+
+.pirate-rules {
+  background: rgba(0, 0, 0, 0.2);
+  padding: 20px 20px 20px 40px;
+  border-radius: var(--radius);
+  margin-bottom: 20px;
+}
+
+.pirate-rules .danger {
+  color: var(--color-red);
+}
+
+.pirate-abilities {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.pirate-ability {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(156, 39, 176, 0.15);
+  padding: 12px 15px;
+  border-radius: var(--radius);
+  font-size: 14px;
+}
+
+.ability-icon {
+  font-size: 20px;
+}
+
+/* === 結局卡片 === */
+.endgame-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+.endgame-card {
+  padding: 30px;
+  border-radius: var(--radius);
+  text-align: center;
+}
+
+.endgame-card.victory {
+  background: rgba(76, 175, 80, 0.15);
+  border: 2px solid var(--color-green);
+}
+
+.endgame-card.defeat {
+  background: rgba(244, 67, 54, 0.15);
+  border: 2px solid var(--color-red);
+}
+
+.endgame-card h3 {
+  margin-top: 0;
+}
+
+.endgame-card.victory h3 { color: var(--color-green); }
+.endgame-card.defeat h3 { color: var(--color-red); }
+
+.result-text {
+  font-style: italic;
+  opacity: 0.8;
+  margin-top: 15px;
+}
+
+/* === 計分表格 === */
+.score-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.score-table th,
+.score-table td {
+  padding: 12px 15px;
+  text-align: left;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.score-table th {
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.score-table tr.positive td:last-child {
+  color: var(--color-green);
+  font-weight: bold;
+}
+
+.score-table tr.negative td:last-child {
+  color: var(--color-red);
+  font-weight: bold;
+}
+
+/* === 難度卡片 === */
+.difficulty-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 15px;
+}
+
+.difficulty-card {
+  padding: 20px;
+  border-radius: var(--radius);
+  text-align: center;
+  border: 2px solid transparent;
+}
+
+.difficulty-card.level-1 {
+  background: rgba(76, 175, 80, 0.15);
+  border-color: var(--color-green);
+}
+
+.difficulty-card.level-2 {
+  background: rgba(33, 150, 243, 0.15);
+  border-color: var(--color-blue);
+}
+
+.difficulty-card.level-3 {
+  background: rgba(255, 193, 7, 0.15);
+  border-color: var(--color-yellow);
+}
+
+.difficulty-card.level-4 {
+  background: rgba(244, 67, 54, 0.15);
+  border-color: var(--color-red);
+}
+
+.level-badge {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+.level-1 .level-badge { background: var(--color-green); }
+.level-2 .level-badge { background: var(--color-blue); }
+.level-3 .level-badge { background: var(--color-yellow); color: #333; }
+.level-4 .level-badge { background: var(--color-red); }
+
+.difficulty-card h3 {
+  margin: 10px 0 15px;
+  font-size: 16px;
+}
+
+.difficulty-card ul {
+  list-style: none;
+  margin: 0;
+  font-size: 13px;
+  opacity: 0.9;
+}
+
+/* === 策略列表 === */
+.strategy-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.strategy-item {
+  display: flex;
+  gap: 20px;
+  background: rgba(0, 0, 0, 0.2);
+  padding: 20px;
+  border-radius: var(--radius);
+  border-left: 4px solid var(--color-blue);
+}
+
+.strategy-number {
+  width: 40px;
+  height: 40px;
+  background: var(--color-blue);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: bold;
+  flex-shrink: 0;
+}
+
+.strategy-content h4 {
+  margin: 0 0 8px;
+  color: var(--color-blue);
+}
+
+.strategy-content p {
+  margin: 0;
+  opacity: 0.9;
+}
+
+/* === 頁尾 === */
+.rules-footer {
+  text-align: center;
+  padding: 40px 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  margin-top: 30px;
+}
+
+.credits {
+  margin-top: 20px;
+  opacity: 0.6;
+  font-size: 14px;
+}
+
+/* === 響應式 === */
+@media (max-width: 768px) {
+  .rules-container {
+    padding: 10px;
+  }
+
+  .rules-header h1 {
+    font-size: 28px;
+  }
+
+  .rule-section {
+    padding: 20px;
+  }
+
+  .step-card {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .step-number {
+    margin: 0 auto;
+  }
+
+  .game-info {
+    flex-direction: column;
+    gap: 10px;
+  }
+}

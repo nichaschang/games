@@ -1,0 +1,1770 @@
+/* === 基礎樣式 === */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --color-green: #4CAF50;
+  --color-yellow: #FFC107;
+  --color-red: #F44336;
+  --color-blue: #2196F3;
+  --color-dark: #333;
+  --color-light: #f5f5f5;
+  --color-card-bg: #fff;
+  --color-card-border: #ccc;
+  --color-hazard: #8B4513;
+  --color-pirate: #1a1a2e;
+  --color-aging: #4a0080;
+  --color-robinson: #2e7d32;
+  --shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  --radius: 8px;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  min-height: 100vh;
+  color: var(--color-light);
+}
+
+#app-container {
+  display: flex;
+  max-width: 1600px;
+  margin: 0 auto;
+  gap: 15px;
+  padding: 10px;
+}
+
+/* === 左側面板 === */
+#left-panel {
+  width: 220px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: calc(100vh - 20px);
+  position: sticky;
+  top: 10px;
+  overflow-y: auto;
+}
+
+.left-section {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: var(--radius);
+  padding: 15px;
+}
+
+.left-section h3 {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  opacity: 0.8;
+  margin-bottom: 15px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* 玩家狀態區塊 */
+.status-block {
+  margin-bottom: 18px;
+  padding: 12px;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 8px;
+}
+
+.status-block:last-child {
+  margin-bottom: 0;
+}
+
+.status-block .status-icon {
+  font-size: 20px;
+  margin-bottom: 6px;
+}
+
+.status-block .status-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.status-block .status-label {
+  font-size: 11px;
+  opacity: 0.7;
+}
+
+.status-block .status-value {
+  font-size: 22px;
+  font-weight: bold;
+}
+
+/* 生命值特殊樣式 */
+.life-block {
+  border-left: 3px solid #e91e63;
+}
+
+.life-value {
+  color: #e91e63;
+}
+
+.life-bar {
+  width: 100%;
+  height: 8px;
+  background: rgba(0, 0, 0, 0.4);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.life-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #e91e63, #f06292);
+  border-radius: 4px;
+  transition: width 0.3s ease;
+}
+
+/* 階段特殊樣式 */
+.phase-block {
+  border-left: 3px solid var(--color-green);
+}
+
+.phase-block.yellow-phase {
+  border-left-color: var(--color-yellow);
+}
+
+.phase-block.red-phase {
+  border-left-color: var(--color-red);
+}
+
+.phase-block.pirate-phase {
+  border-left-color: #9c27b0;
+}
+
+.phase-progress {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.phase-progress .phase-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  opacity: 0.4;
+  transition: all 0.3s ease;
+}
+
+.phase-progress .phase-dot.active {
+  opacity: 1;
+  transform: scale(1.2);
+  box-shadow: 0 0 8px currentColor;
+}
+
+.phase-progress .phase-dot.green { background: var(--color-green); }
+.phase-progress .phase-dot.yellow { background: var(--color-yellow); }
+.phase-progress .phase-dot.red { background: var(--color-red); }
+.phase-progress .phase-dot.pirate { background: #9c27b0; }
+
+.phase-connector {
+  flex: 1;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* 難度特殊樣式 */
+.difficulty-block {
+  border-left: 3px solid var(--color-blue);
+}
+
+.difficulty-block .status-value {
+  color: var(--color-blue);
+}
+
+/* 牌堆狀態 */
+.deck-stat-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  margin-bottom: 8px;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 6px;
+  border-left: 3px solid transparent;
+}
+
+.deck-stat-item:last-child {
+  margin-bottom: 0;
+}
+
+.deck-stat-item.robinson {
+  border-left-color: var(--color-robinson);
+}
+
+.deck-stat-item.discard {
+  border-left-color: #607d8b;
+}
+
+.deck-stat-item.hazard {
+  border-left-color: var(--color-hazard);
+}
+
+.deck-stat-item.aging {
+  border-left-color: var(--color-aging);
+}
+
+.deck-stat-icon {
+  font-size: 16px;
+}
+
+.deck-stat-label {
+  flex: 1;
+  font-size: 11px;
+  opacity: 0.8;
+}
+
+.deck-stat-value {
+  font-size: 18px;
+  font-weight: bold;
+  min-width: 30px;
+  text-align: right;
+}
+
+/* 海盜進度 */
+.pirate-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pirate-slot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 6px;
+  border: 2px solid transparent;
+}
+
+.pirate-slot.defeated {
+  border-color: var(--color-green);
+  background: rgba(76, 175, 80, 0.15);
+}
+
+.pirate-slot .pirate-icon {
+  font-size: 18px;
+}
+
+.pirate-slot .pirate-label {
+  flex: 1;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.pirate-slot .pirate-state {
+  font-size: 10px;
+  padding: 3px 8px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+  opacity: 0.7;
+}
+
+.pirate-slot.defeated .pirate-state {
+  background: var(--color-green);
+  opacity: 1;
+}
+
+.victory-condition {
+  margin-top: 12px;
+  text-align: center;
+  padding: 8px;
+  background: rgba(156, 39, 176, 0.15);
+  border-radius: 4px;
+}
+
+.victory-condition small {
+  font-size: 10px;
+  opacity: 0.8;
+}
+
+/* 左側面板滾動條 */
+#left-panel::-webkit-scrollbar {
+  width: 4px;
+}
+
+#left-panel::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+#left-panel::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 2px;
+}
+
+#game-container {
+  flex: 1;
+  max-width: 800px;
+  min-width: 500px;
+}
+
+/* === 右側面板 === */
+#side-panel {
+  width: 300px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: calc(100vh - 20px);
+  position: sticky;
+  top: 10px;
+  overflow-y: auto;
+}
+
+.side-section {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 15px;
+  background: rgba(255, 255, 255, 0.05);
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.2s ease;
+}
+
+.section-header:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.section-header h3 {
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  opacity: 0.9;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.toggle-icon {
+  font-size: 10px;
+  opacity: 0.6;
+  transition: transform 0.2s ease;
+}
+
+.section-header.collapsed .toggle-icon {
+  transform: rotate(-90deg);
+}
+
+.section-content {
+  max-height: 400px;
+  overflow-y: auto;
+  transition: max-height 0.3s ease;
+}
+
+.section-content.collapsed {
+  max-height: 0;
+  overflow: hidden;
+}
+
+/* === 遊戲日誌 === */
+#game-log .section-content {
+  max-height: 300px;
+}
+
+.btn-small {
+  padding: 4px 10px;
+  font-size: 11px;
+  background: rgba(255, 255, 255, 0.1);
+  border: none;
+  border-radius: 4px;
+  color: #aaa;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-decoration: none;
+  display: inline-block;
+}
+
+.btn-small:hover {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+
+.btn-small.btn-rules {
+  background: var(--color-blue);
+  color: #fff;
+}
+
+.btn-small.btn-rules:hover {
+  background: #1976D2;
+}
+
+#log-content {
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.log-entry {
+  padding: 8px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  line-height: 1.4;
+  animation: slideIn 0.2s ease;
+  border-left: 3px solid transparent;
+}
+
+.log-entry .log-time {
+  font-size: 10px;
+  opacity: 0.5;
+  margin-right: 6px;
+}
+
+.log-entry.log-info {
+  background: rgba(33, 150, 243, 0.15);
+  border-left-color: var(--color-blue);
+}
+
+.log-entry.log-success {
+  background: rgba(76, 175, 80, 0.15);
+  border-left-color: var(--color-green);
+}
+
+.log-entry.log-warning {
+  background: rgba(255, 193, 7, 0.15);
+  border-left-color: var(--color-yellow);
+  color: #fff;
+}
+
+.log-entry.log-danger {
+  background: rgba(244, 67, 54, 0.15);
+  border-left-color: var(--color-red);
+}
+
+.log-entry.log-phase {
+  background: rgba(156, 39, 176, 0.2);
+  border-left-color: #9c27b0;
+  font-weight: bold;
+}
+
+.log-entry.log-battle {
+  background: rgba(139, 69, 19, 0.2);
+  border-left-color: var(--color-hazard);
+}
+
+.log-entry.log-ability {
+  background: rgba(0, 150, 136, 0.15);
+  border-left-color: #009688;
+}
+
+/* 日誌滾動條樣式 */
+#log-content::-webkit-scrollbar {
+  width: 6px;
+}
+
+#log-content::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 3px;
+}
+
+#log-content::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 3px;
+}
+
+#log-content::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+/* === 規則說明 === */
+#rules-content {
+  padding: 12px;
+}
+
+.rule-group {
+  margin-bottom: 16px;
+}
+
+.rule-group:last-child {
+  margin-bottom: 0;
+}
+
+.rule-group h4 {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-blue);
+  margin-bottom: 8px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.rule-list {
+  margin: 0;
+  padding-left: 20px;
+  font-size: 11px;
+  line-height: 1.6;
+  opacity: 0.9;
+}
+
+.rule-list li {
+  margin-bottom: 4px;
+}
+
+.rule-note {
+  font-size: 10px;
+  opacity: 0.7;
+  margin-bottom: 8px;
+  font-style: italic;
+}
+
+/* 階段列表 */
+.phase-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.phase-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 4px;
+  font-size: 11px;
+}
+
+.phase-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.phase-dot.green { background: var(--color-green); }
+.phase-dot.yellow { background: var(--color-yellow); }
+.phase-dot.red { background: var(--color-red); }
+.phase-dot.pirate { background: #9c27b0; }
+
+.phase-green-bg { background: rgba(76, 175, 80, 0.15); }
+.phase-yellow-bg { background: rgba(255, 193, 7, 0.15); }
+.phase-red-bg { background: rgba(244, 67, 54, 0.15); }
+.phase-pirate-bg { background: rgba(156, 39, 176, 0.15); }
+
+/* 能力表格 */
+.ability-table {
+  width: 100%;
+  font-size: 11px;
+  border-collapse: collapse;
+}
+
+.ability-table tr {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.ability-table tr:last-child {
+  border-bottom: none;
+}
+
+.ability-table td {
+  padding: 5px 4px;
+  vertical-align: top;
+}
+
+.ability-table .ability-name {
+  font-weight: 600;
+  color: var(--color-green);
+  white-space: nowrap;
+  width: 80px;
+}
+
+.ability-table.aging .ability-name {
+  color: var(--color-aging);
+}
+
+/* === 卡牌說明區塊 === */
+.card-explain-section {
+  background: rgba(46, 125, 50, 0.1);
+  border: 1px solid rgba(46, 125, 50, 0.3);
+  border-radius: var(--radius);
+  padding: 12px !important;
+}
+
+.card-diagram {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 12px;
+}
+
+.diagram-card {
+  width: 60px;
+  height: 85px;
+  background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+  border: 2px solid var(--color-robinson);
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 5px;
+  flex-shrink: 0;
+}
+
+.diagram-name {
+  font-size: 7px;
+  color: #555;
+  margin-bottom: 2px;
+}
+
+.diagram-value {
+  font-size: 22px;
+  font-weight: bold;
+  color: var(--color-robinson);
+  line-height: 1;
+}
+
+.diagram-ability {
+  font-size: 7px;
+  background: var(--color-robinson);
+  color: #fff;
+  padding: 2px 5px;
+  border-radius: 2px;
+  margin-top: 4px;
+}
+
+.diagram-labels {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+}
+
+.diagram-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  line-height: 1.3;
+}
+
+.label-arrow {
+  color: var(--color-green);
+  font-weight: bold;
+}
+
+.label-text strong {
+  color: var(--color-green);
+}
+
+.value-guide {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.value-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 10px;
+  padding: 4px 8px;
+  border-radius: 4px;
+}
+
+.value-item.positive {
+  background: rgba(76, 175, 80, 0.15);
+}
+
+.value-item.neutral {
+  background: rgba(158, 158, 158, 0.15);
+}
+
+.value-item.negative {
+  background: rgba(244, 67, 54, 0.15);
+}
+
+.value-badge {
+  font-weight: bold;
+  min-width: 45px;
+  text-align: center;
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-size: 11px;
+}
+
+.value-item.positive .value-badge {
+  background: var(--color-green);
+  color: #fff;
+}
+
+.value-item.neutral .value-badge {
+  background: #9e9e9e;
+  color: #fff;
+}
+
+.value-item.negative .value-badge {
+  background: var(--color-red);
+  color: #fff;
+}
+
+.card-tip {
+  font-size: 10px;
+  text-align: center;
+  padding: 6px 8px;
+  background: rgba(33, 150, 243, 0.15);
+  border-radius: 4px;
+  color: #90caf9;
+  margin: 0;
+}
+
+/* === 老化卡特殊區塊 === */
+.aging-section {
+  background: linear-gradient(135deg, rgba(74, 0, 128, 0.2) 0%, rgba(128, 0, 128, 0.15) 100%);
+  border: 2px solid var(--color-aging);
+  border-radius: var(--radius);
+  padding: 12px !important;
+  margin-bottom: 16px;
+}
+
+.aging-section h4 {
+  border-bottom: none !important;
+  margin-bottom: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+.aging-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(128, 0, 128, 0.3);
+}
+
+.aging-icon {
+  font-size: 18px;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.aging-header h4 {
+  color: #e040fb !important;
+  font-size: 13px !important;
+}
+
+.aging-warning {
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 6px;
+  padding: 10px;
+  margin-bottom: 12px;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.aging-warning p {
+  margin: 0 0 4px 0;
+}
+
+.aging-warning p:last-child {
+  margin-bottom: 0;
+}
+
+.aging-warning strong {
+  color: #ce93d8;
+}
+
+.aging-effects {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.aging-effect-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 6px;
+  padding: 8px 10px;
+  border-left: 3px solid var(--color-aging);
+}
+
+.effect-icon {
+  font-size: 14px;
+  flex-shrink: 0;
+  width: 20px;
+  text-align: center;
+}
+
+.effect-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.effect-name {
+  font-weight: 600;
+  color: #ce93d8;
+  font-size: 11px;
+}
+
+.effect-desc {
+  font-size: 10px;
+  opacity: 0.85;
+  line-height: 1.4;
+}
+
+.aging-tip {
+  background: rgba(244, 67, 54, 0.2);
+  border: 1px solid rgba(244, 67, 54, 0.4);
+  border-radius: 4px;
+  padding: 8px 10px;
+  font-size: 11px;
+  text-align: center;
+  color: #ffcdd2;
+}
+
+.aging-tip strong {
+  color: #ff8a80;
+}
+
+/* === 牌堆內容區塊 === */
+.deck-content-section h4 {
+  margin-bottom: 12px;
+}
+
+.deck-info {
+  margin-bottom: 10px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.deck-info-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.deck-info-header.robinson-bg {
+  background: rgba(46, 125, 50, 0.3);
+  color: #a5d6a7;
+}
+
+.deck-info-header.hazard-bg {
+  background: rgba(139, 69, 19, 0.3);
+  color: #ffcc80;
+}
+
+.deck-info-header.aging-bg {
+  background: rgba(74, 0, 128, 0.3);
+  color: #ce93d8;
+}
+
+.deck-info-header.pirate-bg {
+  background: rgba(156, 39, 176, 0.3);
+  color: #e1bee7;
+}
+
+.deck-icon {
+  font-size: 14px;
+}
+
+.deck-info-content {
+  padding: 8px 10px;
+  font-size: 10px;
+}
+
+.deck-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 6px;
+}
+
+.deck-table td {
+  padding: 3px 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.deck-table td:first-child {
+  color: #90caf9;
+}
+
+.deck-table td:nth-child(2) {
+  text-align: center;
+  font-weight: bold;
+}
+
+.deck-table td:nth-child(3) {
+  color: #a5d6a7;
+  font-size: 9px;
+}
+
+.deck-table td:last-child {
+  text-align: right;
+  opacity: 0.6;
+  font-size: 9px;
+}
+
+.deck-desc {
+  margin: 0 0 6px 0;
+  opacity: 0.8;
+}
+
+.deck-features {
+  list-style: none;
+  margin: 0 0 6px 0;
+  padding: 0;
+}
+
+.deck-features li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 3px;
+}
+
+.feature-label {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-size: 9px;
+  min-width: 65px;
+}
+
+.deck-note {
+  margin: 0;
+  padding: 5px 8px;
+  background: rgba(33, 150, 243, 0.15);
+  border-radius: 4px;
+  font-size: 9px;
+  color: #90caf9;
+  text-align: center;
+}
+
+/* 提示列表 */
+.tip-list {
+  margin: 0;
+  padding-left: 16px;
+  font-size: 11px;
+  line-height: 1.5;
+  opacity: 0.85;
+}
+
+.tip-list li {
+  margin-bottom: 4px;
+}
+
+.tip-list li::marker {
+  color: var(--color-yellow);
+}
+
+/* 側邊欄滾動條 */
+#side-panel::-webkit-scrollbar,
+#rules-content::-webkit-scrollbar {
+  width: 6px;
+}
+
+#side-panel::-webkit-scrollbar-track,
+#rules-content::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 3px;
+}
+
+#side-panel::-webkit-scrollbar-thumb,
+#rules-content::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 3px;
+}
+
+#side-panel::-webkit-scrollbar-thumb:hover,
+#rules-content::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+/* === 狀態欄（已移至左側面板，保留顏色類） === */
+.phase-green { color: var(--color-green); }
+.phase-yellow { color: var(--color-yellow); }
+.phase-red { color: var(--color-red); }
+.phase-pirate { color: #9c27b0; }
+
+/* === 區塊樣式 === */
+section {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: var(--radius);
+  padding: 15px;
+  margin-bottom: 15px;
+}
+
+section h2 {
+  font-size: 14px;
+  opacity: 0.7;
+  margin-bottom: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* === 卡牌基礎樣式 === */
+.card {
+  width: 100px;
+  height: 140px;
+  perspective: 1000px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.card-inner {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transition: transform 0.3s ease;
+}
+
+.card-face {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  border-radius: var(--radius);
+  border: 2px solid var(--color-card-border);
+  padding: 8px;
+  font-size: 12px;
+  text-align: center;
+}
+
+.card-back {
+  background: linear-gradient(135deg, #2d3436 0%, #636e72 100%);
+  font-size: 24px;
+  color: #fff;
+}
+
+.card-front {
+  background: var(--color-card-bg);
+  color: var(--color-dark);
+}
+
+/* === 戰鬥卡樣式 === */
+.fighting-card .card-front {
+  background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+  border-color: var(--color-robinson);
+}
+
+.fighting-card .card-name {
+  font-size: 10px;
+  margin-bottom: 5px;
+  opacity: 0.8;
+}
+
+.fighting-card .card-value {
+  font-size: 28px;
+  font-weight: bold;
+  color: var(--color-robinson);
+}
+
+.fighting-card .card-value.negative {
+  color: var(--color-red);
+}
+
+.fighting-card .card-ability {
+  font-size: 9px;
+  margin-top: 5px;
+  padding: 3px 6px;
+  background: var(--color-robinson);
+  color: #fff;
+  border-radius: 3px;
+}
+
+.fighting-card .card-ability.used {
+  opacity: 0.5;
+  text-decoration: line-through;
+}
+
+/* === 危險卡樣式 === */
+.hazard-card .card-front {
+  background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);
+  border-color: var(--color-hazard);
+  padding: 5px;
+}
+
+.hazard-card .hazard-name {
+  font-size: 9px;
+  font-weight: bold;
+  margin-bottom: 3px;
+}
+
+.hazard-card .hazard-values {
+  display: flex;
+  gap: 5px;
+  margin-bottom: 5px;
+}
+
+.hazard-card .hazard-value {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 11px;
+  color: #fff;
+}
+
+.hazard-value.green { background: var(--color-green); }
+.hazard-value.yellow { background: var(--color-yellow); color: #333; }
+.hazard-value.red { background: var(--color-red); }
+
+.hazard-value.active {
+  transform: scale(1.3);
+  box-shadow: 0 0 10px currentColor;
+}
+
+.hazard-card .hazard-free-cards {
+  font-size: 10px;
+  margin-bottom: 5px;
+}
+
+.hazard-card .hazard-reward {
+  border-top: 1px dashed #ccc;
+  padding-top: 5px;
+  width: 100%;
+}
+
+.hazard-card .reward-label {
+  font-size: 8px;
+  opacity: 0.7;
+}
+
+.hazard-card .reward-value {
+  font-size: 16px;
+  font-weight: bold;
+  color: var(--color-robinson);
+}
+
+.hazard-card .reward-ability {
+  font-size: 8px;
+  color: var(--color-blue);
+}
+
+/* === 海盜卡樣式 === */
+.pirate-card .card-front {
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  border-color: #9c27b0;
+  color: #fff;
+}
+
+.pirate-card .pirate-name {
+  font-size: 10px;
+  margin-bottom: 5px;
+}
+
+.pirate-card .pirate-value {
+  font-size: 28px;
+  font-weight: bold;
+  color: var(--color-red);
+}
+
+.pirate-card .pirate-free {
+  font-size: 10px;
+  margin-top: 5px;
+}
+
+.pirate-card .pirate-ability {
+  font-size: 8px;
+  margin-top: 5px;
+  color: var(--color-yellow);
+}
+
+.pirate-card.defeated {
+  opacity: 0.5;
+}
+
+.pirate-card.defeated::after {
+  content: '✓';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 60px;
+  color: var(--color-green);
+}
+
+/* === 老化卡樣式 === */
+.aging-card .card-front {
+  background: linear-gradient(135deg, #e1bee7 0%, #ce93d8 100%);
+  border-color: var(--color-aging);
+}
+
+.aging-card .card-value {
+  color: var(--color-aging);
+}
+
+.aging-card .card-ability {
+  background: var(--color-aging);
+}
+
+/* === 牌堆樣式 === */
+.deck {
+  width: 100px;
+  height: 140px;
+  background: linear-gradient(135deg, #2d3436 0%, #636e72 100%);
+  border-radius: var(--radius);
+  border: 2px solid #555;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  position: relative;
+  box-shadow: var(--shadow);
+}
+
+.deck:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+}
+
+.deck-count {
+  font-size: 32px;
+  font-weight: bold;
+  color: #fff;
+}
+
+.deck-label {
+  font-size: 10px;
+  color: #aaa;
+  margin-top: 5px;
+}
+
+#hazard-deck {
+  background: linear-gradient(135deg, var(--color-hazard) 0%, #a0522d 100%);
+  border-color: #5d4037;
+}
+
+#robinson-deck {
+  background: linear-gradient(135deg, var(--color-robinson) 0%, #388e3c 100%);
+  border-color: #1b5e20;
+}
+
+#robinson-discard {
+  background: linear-gradient(135deg, #455a64 0%, #607d8b 100%);
+  border-color: #37474f;
+}
+
+.deck.clickable {
+  cursor: pointer;
+}
+
+.deck.clickable:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+}
+
+.deck-hint {
+  font-size: 8px;
+  color: #aaa;
+  margin-top: 3px;
+  opacity: 0.7;
+}
+
+/* === 區塊佈局 === */
+#pirate-area {
+  text-align: center;
+}
+
+#pirate-cards {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+}
+
+#hazard-area {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+#hazard-display {
+  flex: 1;
+  min-height: 150px;
+}
+
+#hazard-choices {
+  text-align: center;
+}
+
+#hazard-choices .instruction {
+  margin-bottom: 10px;
+  font-size: 14px;
+}
+
+#hazard-choice-cards {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+}
+
+#hazard-choice-cards .card:hover {
+  transform: translateY(-10px);
+}
+
+#current-hazard {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+#battle-info {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.battle-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.battle-stat .label {
+  font-size: 11px;
+  opacity: 0.7;
+}
+
+.battle-stat .value {
+  font-size: 20px;
+  font-weight: bold;
+}
+
+#battle-difference.winning {
+  color: var(--color-green);
+}
+
+#battle-difference.losing {
+  color: var(--color-red);
+}
+
+#battle-area {
+  min-height: 180px;
+}
+
+#played-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-height: 140px;
+  padding: 10px;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: var(--radius);
+}
+
+#played-cards .card {
+  transition: transform 0.2s ease;
+}
+
+#played-cards .card:hover {
+  transform: translateY(-5px);
+}
+
+#played-cards .card.selected {
+  box-shadow: 0 0 15px var(--color-blue);
+}
+
+#played-cards .card.destroyed {
+  opacity: 0.3;
+  filter: grayscale(1);
+}
+
+#robinson-area {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+#robinson-deck-container {
+  display: flex;
+  gap: 15px;
+}
+
+#action-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  flex: 1;
+  justify-content: center;
+}
+
+/* === 按鈕樣式 === */
+.btn {
+  padding: 12px 24px;
+  border: none;
+  border-radius: var(--radius);
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--color-blue);
+  color: #fff;
+}
+
+.btn-success {
+  background: var(--color-green);
+  color: #fff;
+}
+
+.btn-danger {
+  background: var(--color-red);
+  color: #fff;
+}
+
+.btn-secondary {
+  background: #607d8b;
+  color: #fff;
+}
+
+/* === 訊息區 === */
+#message-area {
+  text-align: center;
+  padding: 20px;
+}
+
+#game-message {
+  font-size: 16px;
+  animation: fadeIn 0.3s ease;
+}
+
+/* === 模態框 === */
+.modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.8);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  animation: fadeIn 0.3s ease;
+}
+
+.modal-content {
+  background: #1a1a2e;
+  border-radius: var(--radius);
+  padding: 30px;
+  max-width: 90%;
+  max-height: 90%;
+  overflow-y: auto;
+  text-align: center;
+}
+
+.modal-content h3 {
+  margin-bottom: 20px;
+  font-size: 20px;
+}
+
+.modal-content p {
+  margin-bottom: 15px;
+}
+
+#modal-ability-cards,
+#modal-destroy-cards,
+.card-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: 20px 0;
+}
+
+.modal-large {
+  max-width: 800px;
+  width: 90%;
+}
+
+.card-grid {
+  max-height: 400px;
+  overflow-y: auto;
+  padding: 10px;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: var(--radius);
+}
+
+.empty-msg {
+  text-align: center;
+  padding: 40px;
+  opacity: 0.6;
+  font-style: italic;
+}
+
+#modal-ability-cards .card:hover,
+#modal-destroy-cards .card:hover {
+  transform: translateY(-5px);
+}
+
+.difficulty-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.difficulty-btn {
+  display: flex;
+  flex-direction: column;
+  padding: 15px 30px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 2px solid transparent;
+}
+
+.difficulty-btn:hover {
+  border-color: var(--color-blue);
+}
+
+.difficulty-level {
+  font-size: 16px;
+  font-weight: bold;
+}
+
+.difficulty-desc {
+  font-size: 12px;
+  opacity: 0.7;
+  font-weight: normal;
+}
+
+/* === 動畫 === */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateY(-20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.card.new-card {
+  animation: slideIn 0.3s ease;
+}
+
+/* === 工具類 === */
+.hidden {
+  display: none !important;
+}
+
+/* === 響應式設計 === */
+@media (max-width: 1400px) {
+  #app-container {
+    gap: 10px;
+  }
+
+  #left-panel {
+    width: 180px;
+  }
+
+  #side-panel {
+    width: 260px;
+  }
+
+  .status-block .status-value {
+    font-size: 18px;
+  }
+}
+
+@media (max-width: 1200px) {
+  #app-container {
+    flex-wrap: wrap;
+  }
+
+  #left-panel {
+    width: 100%;
+    max-height: none;
+    position: static;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .left-section {
+    flex: 1;
+    min-width: 200px;
+  }
+
+  #game-container {
+    max-width: 100%;
+    min-width: auto;
+    order: -1;
+    width: 100%;
+  }
+
+  #side-panel {
+    width: 100%;
+    max-height: none;
+    position: static;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .side-section {
+    flex: 1;
+    min-width: 280px;
+  }
+
+  #game-log .section-content {
+    max-height: 200px;
+  }
+
+  .section-content {
+    max-height: 250px;
+  }
+}
+
+@media (max-width: 768px) {
+  #app-container {
+    padding: 5px;
+    gap: 8px;
+  }
+
+  #left-panel {
+    flex-direction: column;
+  }
+
+  .left-section {
+    min-width: 100%;
+  }
+
+  .card {
+    width: 70px;
+    height: 100px;
+  }
+
+  .deck {
+    width: 70px;
+    height: 100px;
+  }
+
+  .fighting-card .card-value,
+  .pirate-card .pirate-value {
+    font-size: 20px;
+  }
+
+  .deck-count {
+    font-size: 24px;
+  }
+
+  #hazard-area {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  #current-hazard {
+    flex-direction: column;
+  }
+
+  #robinson-area {
+    flex-direction: column;
+  }
+
+  #action-buttons {
+    width: 100%;
+  }
+
+  .btn {
+    padding: 10px 16px;
+    font-size: 12px;
+  }
+
+  #side-panel {
+    flex-direction: column;
+  }
+
+  .side-section {
+    min-width: 100%;
+  }
+
+  #game-log .section-content {
+    max-height: 180px;
+  }
+
+  .section-content {
+    max-height: 200px;
+  }
+
+  .log-entry {
+    font-size: 11px;
+    padding: 6px 8px;
+  }
+
+  .rule-group h4 {
+    font-size: 11px;
+  }
+
+  .ability-table {
+    font-size: 10px;
+  }
+
+  .status-block {
+    padding: 10px;
+    margin-bottom: 10px;
+  }
+
+  .deck-stat-item {
+    padding: 8px;
+  }
+
+  .pirate-progress {
+    flex-direction: row;
+  }
+
+  .pirate-slot {
+    flex: 1;
+  }
+}

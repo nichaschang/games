@@ -1,0 +1,15 @@
+{
+  "agingCards": [
+    { "id": "a001", "name": "分心", "fightingValue": 0, "ability": "stop", "isVeryStupid": false, "destroyCost": 2 },
+    { "id": "a002", "name": "分心", "fightingValue": 0, "ability": "stop", "isVeryStupid": false, "destroyCost": 2 },
+    { "id": "a003", "name": "疲憊", "fightingValue": -1, "ability": "life-1", "isVeryStupid": false, "destroyCost": 2 },
+    { "id": "a004", "name": "疲憊", "fightingValue": -1, "ability": "life-1", "isVeryStupid": false, "destroyCost": 2 },
+    { "id": "a005", "name": "恐懼", "fightingValue": 0, "ability": "highest=0", "isVeryStupid": false, "destroyCost": 2 },
+    { "id": "a006", "name": "愚蠢", "fightingValue": -2, "ability": null, "isVeryStupid": false, "destroyCost": 2 },
+    { "id": "a007", "name": "愚蠢", "fightingValue": -2, "ability": null, "isVeryStupid": false, "destroyCost": 2 },
+    { "id": "a008", "name": "懶惰", "fightingValue": 0, "ability": "stop", "isVeryStupid": false, "destroyCost": 2 },
+    { "id": "a009", "name": "虛弱", "fightingValue": -1, "ability": null, "isVeryStupid": false, "destroyCost": 2 },
+    { "id": "a010", "name": "非常愚蠢", "fightingValue": -3, "ability": null, "isVeryStupid": true, "destroyCost": 2 },
+    { "id": "a011", "name": "非常疲憊", "fightingValue": -2, "ability": "life-2", "isVeryStupid": true, "destroyCost": 2 }
+  ]
+}
