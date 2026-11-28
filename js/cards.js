@@ -152,3 +152,19 @@ function getAbilityText(ability, count = 1) {
   const text = abilityMap[ability] || ability;
   return count > 1 ? `${count}x ${text}` : text;
 }
+
+/**
+ * 能力對應的圖示名稱（assets/icons.js）
+ */
+const ABILITY_ICONS = {
+  'card+1': 'card-draw', 'card+2': 'card-draw',
+  'life+1': 'heart-plus', 'life+2': 'heart-plus',
+  'life-1': 'heart-minus', 'life-2': 'heart-minus',
+  'destroy': 'shattered-glass', 'double': 'upgrade', 'copy': 'mirror-mirror',
+  'step-1': 'backward-time', 'exchange': 'card-exchange', 'stop': 'stop-sign',
+  'highest=0': 'broken-shield'
+};
+
+function getAbilityIcon(ability) {
+  return ABILITY_ICONS[ability] || null;
+}

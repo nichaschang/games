@@ -17,7 +17,7 @@
 
       <!-- 生命值 -->
       <div class="status-block life-block">
-        <div class="status-icon">❤️</div>
+        <div class="status-icon" data-icon="heart-organ"></div>
         <div class="status-info">
           <span class="status-label">生命值</span>
           <span id="life-display" class="status-value life-value">20</span>
@@ -29,7 +29,7 @@
 
       <!-- 階段 -->
       <div class="status-block phase-block">
-        <div class="status-icon">🎯</div>
+        <div class="status-icon" data-icon="radar-sweep"></div>
         <div class="status-info">
           <span class="status-label">當前階段</span>
           <span id="phase-display" class="status-value phase-green">綠色</span>
@@ -47,7 +47,7 @@
 
       <!-- 難度 -->
       <div class="status-block difficulty-block">
-        <div class="status-icon">⚙️</div>
+        <div class="status-icon" data-icon="cog"></div>
         <div class="status-info">
           <span class="status-label">難度等級</span>
           <span id="difficulty-display" class="status-value">第 1 級</span>
@@ -60,25 +60,25 @@
       <h3>牌堆狀態</h3>
 
       <div class="deck-stat-item resolve">
-        <span class="deck-stat-icon">🃏</span>
+        <span class="deck-stat-icon" data-icon="brain"></span>
         <span class="deck-stat-label">意志牌堆</span>
         <span id="left-resolve-count" class="deck-stat-value">18</span>
       </div>
 
       <div class="deck-stat-item discard">
-        <span class="deck-stat-icon">📤</span>
+        <span class="deck-stat-icon" data-icon="card-discard"></span>
         <span class="deck-stat-label">棄牌堆</span>
         <span id="left-discard-count" class="deck-stat-value">0</span>
       </div>
 
       <div class="deck-stat-item hazard">
-        <span class="deck-stat-icon">⚔️</span>
+        <span class="deck-stat-icon" data-icon="hazard-sign"></span>
         <span class="deck-stat-label">險境牌</span>
         <span id="left-hazard-count" class="deck-stat-value">30</span>
       </div>
 
       <div class="deck-stat-item aging">
-        <span class="deck-stat-icon">💀</span>
+        <span class="deck-stat-icon" data-icon="cracked-glass"></span>
         <span class="deck-stat-label">損耗牌</span>
         <span id="left-aging-count" class="deck-stat-value">10</span>
       </div>
@@ -89,12 +89,12 @@
       <h3>掠奪艦進度</h3>
       <div class="raider-progress">
         <div class="raider-slot" id="raider-slot-1">
-          <span class="raider-icon">🛸</span>
+          <span class="raider-icon" data-icon="interceptor-ship"></span>
           <span class="raider-label">掠奪艦 1</span>
           <span class="raider-state">未挑戰</span>
         </div>
         <div class="raider-slot" id="raider-slot-2">
-          <span class="raider-icon">🛸</span>
+          <span class="raider-icon" data-icon="interceptor-ship"></span>
           <span class="raider-label">掠奪艦 2</span>
           <span class="raider-state">未挑戰</span>
         </div>
@@ -112,12 +112,12 @@
       <div id="raider-cards">
         <div class="card raider-card" id="raider-1">
           <div class="card-inner">
-            <div class="card-face card-back">?</div>
+            <div class="card-face card-back" data-icon="satellite-communication"></div>
           </div>
         </div>
         <div class="card raider-card" id="raider-2">
           <div class="card-inner">
-            <div class="card-face card-back">?</div>
+            <div class="card-face card-back" data-icon="satellite-communication"></div>
           </div>
         </div>
       </div>
@@ -127,6 +127,7 @@
     <section id="hazard-area">
       <div id="hazard-deck-container">
         <div class="deck" id="hazard-deck">
+          <span class="deck-art" data-icon="hazard-sign"></span>
           <div class="deck-count">
             <span id="hazard-count">30</span>
           </div>
@@ -187,12 +188,14 @@
     <section id="resolve-area">
       <div id="resolve-deck-container">
         <div class="deck" id="resolve-deck">
+          <span class="deck-art" data-icon="brain"></span>
           <div class="deck-count">
             <span id="resolve-count">18</span>
           </div>
           <div class="deck-label">意志牌堆</div>
         </div>
         <div class="deck clickable" id="resolve-discard" title="點擊查看棄牌堆">
+          <span class="deck-art" data-icon="card-discard"></span>
           <div class="deck-count">
             <span id="discard-count">0</span>
           </div>
@@ -403,7 +406,7 @@
           <!-- 起始牌堆 -->
           <div class="deck-info">
             <div class="deck-info-header resolve-bg">
-              <span class="deck-icon">🃏</span>
+              <span class="deck-icon" data-icon="brain"></span>
               <span>起始牌堆（18 張）</span>
             </div>
             <div class="deck-info-content">
@@ -424,7 +427,7 @@
           <!-- 險境牌堆 -->
           <div class="deck-info">
             <div class="deck-info-header hazard-bg">
-              <span class="deck-icon">⚔️</span>
+              <span class="deck-icon" data-icon="hazard-sign"></span>
               <span>險境牌堆（30 張）</span>
             </div>
             <div class="deck-info-content">
@@ -441,7 +444,7 @@
           <!-- 損耗牌堆 -->
           <div class="deck-info">
             <div class="deck-info-header aging-bg">
-              <span class="deck-icon">💀</span>
+              <span class="deck-icon" data-icon="cracked-glass"></span>
               <span>損耗牌堆（9-11 張）</span>
             </div>
             <div class="deck-info-content">
@@ -457,7 +460,7 @@
           <!-- 掠奪艦牌 -->
           <div class="deck-info">
             <div class="deck-info-header raider-bg">
-              <span class="deck-icon">🛸</span>
+              <span class="deck-icon" data-icon="interceptor-ship"></span>
               <span>掠奪艦卡（隨機 2 張）</span>
             </div>
             <div class="deck-info-content">
@@ -559,6 +562,7 @@
   <script src="data/hazard-cards.js" defer></script>
   <script src="data/aging-cards.js" defer></script>
   <script src="data/raider-cards.js" defer></script>
+  <script src="assets/icons.js" defer></script>
   <script src="js/cards.js" defer></script>
   <script src="js/fx.js" defer></script>
   <script src="js/game.js" defer></script>

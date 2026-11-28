@@ -436,6 +436,14 @@ function renderCurrentHazard(battle, phase) {
 }
 
 /**
+ * 能力徽章：圖示＋文字
+ */
+function abilityChip(ability, count, className) {
+  const icon = getAbilityIcon(ability);
+  return `<div class="${className}">${icon ? iconSvg(icon, 'icon chip-icon') : ''}<span>${getAbilityText(ability, count)}</span></div>`;
+}
+
+/**
  * 渲染險境卡內容
  */
 function renderHazardCardContent(hazard, activePhase = null) {
@@ -443,7 +451,10 @@ function renderHazardCardContent(hazard, activePhase = null) {
   return `
     <div class="card-inner">
       <div class="card-face card-front">
-        <div class="hazard-name">${hazard.name}</div>
+        <div class="hazard-art">
+          ${hazard.image ? `<img src="${hazard.image}" alt="" loading="lazy" draggable="false">` : ''}
+          <div class="hazard-name">${hazard.name}</div>
+        </div>
         <div class="hazard-values">
           <span class="hazard-value green ${activePhase === 'green' ? 'active' : ''}">${hazard.hazardValues.green}</span>
           <span class="hazard-value yellow ${activePhase === 'yellow' ? 'active' : ''}">${hazard.hazardValues.yellow}</span>
@@ -453,7 +464,7 @@ function renderHazardCardContent(hazard, activePhase = null) {
         <div class="hazard-reward">
           <div class="reward-label">獎勵</div>
           <div class="reward-value">+${reward.fightingValue}</div>
-          ${reward.ability ? `<div class="reward-ability">${getAbilityText(reward.ability, reward.abilityCount)}</div>` : ''}
+          ${reward.ability ? abilityChip(reward.ability, reward.abilityCount, 'reward-ability') : ''}
         </div>
       </div>
     </div>
@@ -467,6 +478,7 @@ function renderRaiderCard(raider) {
   return `
     <div class="card-inner">
       <div class="card-face card-front">
+        ${iconSvg('interceptor-ship', 'icon raider-art')}
         <div class="raider-name">${raider.name}</div>
         <div class="raider-value">${raider.hazardValue}</div>
         <div class="raider-free">免費: ${raider.freeCards}</div>
@@ -480,6 +492,7 @@ function renderRaiderCardContent(raider) {
   return `
     <div class="card-inner">
       <div class="card-face card-front">
+        ${iconSvg('interceptor-ship', 'icon raider-art')}
         <div class="raider-name">${raider.name}</div>
         <div class="raider-value">${raider.hazardValue}</div>
         <div class="raider-free">免費: ${raider.freeCards}</div>
@@ -530,7 +543,8 @@ function renderFightingCard(card) {
         <div class="card-face card-front">
           <div class="card-name">${card.name}</div>
           <div class="card-value ${card.fightingValue < 0 ? 'negative' : ''}">${displayValue}</div>
-          ${card.ability ? `<div class="card-ability ${card.abilityUsed ? 'used' : ''}">${getAbilityText(card.ability, card.abilityCount)}</div>` : ''}
+          ${isAging ? iconSvg('cracked-glass', 'icon card-watermark') : ''}
+          ${card.ability ? abilityChip(card.ability, card.abilityCount, `card-ability ${card.abilityUsed ? 'used' : ''}`) : ''}
         </div>
       </div>
     </div>
@@ -1117,7 +1131,7 @@ function showDiscardPile() {
             <div class="card-face card-front">
               <div class="card-name">${card.name}</div>
               <div class="card-value ${valueClass}">${card.fightingValue >= 0 ? '+' : ''}${card.fightingValue}</div>
-              ${card.ability ? `<div class="card-ability">${getAbilityText(card.ability, card.abilityCount)}</div>` : ''}
+              ${card.ability ? abilityChip(card.ability, card.abilityCount, 'card-ability') : ''}
             </div>
           </div>
         </div>

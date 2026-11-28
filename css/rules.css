@@ -167,6 +167,8 @@ tr.severe td { color: #ffb3c0; }
 .tips li + li { margin-top: 6px; }
 
 .rules-footer { text-align: center; color: var(--text-dim); font-size: 13px; padding: 0 20px 40px; }
+.rules-footer p + p { margin-top: 6px; }
+.rules-footer a { color: var(--text-muted); }
 
 @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 

@@ -93,3 +93,21 @@ function dealIn(elements, className = 'fx-deal') {
 function wait(ms) {
   return reducedMotion() ? Promise.resolve() : new Promise(r => setTimeout(r, ms));
 }
+
+/**
+ * 產生 inline SVG 圖示（路徑資料在 assets/icons.js，顏色跟著文字色）
+ */
+function iconSvg(name, className = 'icon') {
+  const d = window.ICONS?.[name];
+  if (!d) return '';
+  return `<svg class="${className}" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" d="${d}"/></svg>`;
+}
+
+/**
+ * 把頁面上 data-icon 的元素填入對應圖示
+ */
+function hydrateIcons(root = document) {
+  root.querySelectorAll('[data-icon]').forEach(el => {
+    if (!el.querySelector('svg')) el.innerHTML = iconSvg(el.dataset.icon);
+  });
+}
