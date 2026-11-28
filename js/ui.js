@@ -157,7 +157,11 @@ function cacheElements() {
 function bindEvents() {
   // 主要按鈕
   elements.btnDrawHazard.addEventListener('click', handleDrawHazard);
-  elements.btnDrawCard.addEventListener('click', () => handleDrawFightingCard(true));
+  // 還有免費次數就免費抽，否則付生命抽（原本只能點牌堆付費抽）
+  elements.btnDrawCard.addEventListener('click', () => {
+    const battle = gameState.currentBattle;
+    handleDrawFightingCard(battle && battle.freeCardsUsed < battle.freeCardsTotal);
+  });
   elements.btnEndBattle.addEventListener('click', handleEndBattle);
   elements.btnGiveUp.addEventListener('click', handleGiveUp);
 
@@ -563,10 +567,12 @@ function updateButtons(summary) {
   // 抽戰鬥卡按鈕
   const canDrawFree = inBattle && battle.freeCardsUsed < battle.freeCardsTotal && !battle.isStopTriggered;
   elements.btnDrawCard.classList.toggle('hidden', !inBattle);
-  elements.btnDrawCard.disabled = !canDrawFree;
+  const paidCost = battle?.selectedHazard?.specialAbility === 'extraCost' ? 2 : 1;
+  elements.btnDrawCard.disabled = inBattle && battle.isStopTriggered;
+  elements.btnDrawCard.classList.toggle('is-paid', inBattle && !canDrawFree);
   elements.btnDrawCard.textContent = canDrawFree
-    ? `抽戰鬥卡 (${battle.freeCardsTotal - battle.freeCardsUsed} 免費)`
-    : '付費抽卡';
+    ? `抽卡（免費 ${battle.freeCardsTotal - battle.freeCardsUsed}）`
+    : `抽卡（−${paidCost} 生命）`;
 
   // 結束戰鬥按鈕
   elements.btnEndBattle.classList.toggle('hidden', !inBattle);

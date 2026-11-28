@@ -21,7 +21,7 @@ section h2,
 #left-panel > *,
 #game-container > section,
 #side-panel > * {
-  animation: fx-rise var(--dur-slow) var(--ease-out) both;
+  animation: fx-rise var(--dur-slow) var(--ease-out) backwards;
 }
 #game-container > section:nth-child(2) { animation-delay: 60ms; }
 #game-container > section:nth-child(3) { animation-delay: 120ms; }
@@ -106,11 +106,11 @@ button.card {
 
 /* 發牌：從下方翻轉進場，--i 錯開 */
 .fx-deal {
-  animation: fx-deal var(--dur-slow) var(--ease-out) both;
+  animation: fx-deal var(--dur-slow) var(--ease-out) backwards;
   animation-delay: calc(var(--i, 0) * 90ms);
 }
 /* 當前險境：翻開 */
-.fx-reveal { animation: fx-flip var(--dur-slow) var(--ease-out) both; }
+.fx-reveal { animation: fx-flip var(--dur-slow) var(--ease-out) backwards; }
 
 /* 二選一：選中的放大、另一張淡出下沉 */
 #hazard-choice-cards .card.fx-picked { transform: scale(1.08) translateY(-6px); }
@@ -173,7 +173,7 @@ button.card {
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-2);
-  animation: fx-pop var(--dur-slow) var(--ease-spring) both;
+  animation: fx-pop var(--dur-slow) var(--ease-spring) backwards;
 }
 /* 遊戲結束的標題要看得到 */
 #modal-game-over .modal-content h3 { display: block !important; font-size: 26px; margin-bottom: 8px; }
@@ -257,3 +257,118 @@ button.card {
   .card.fx-dismissed { transform: none; }
   .fx-banner, .fx-banner.show { transform: translate(-50%, -50%); }
 }
+
+/* ---------- 生命顏色與生命條一致 ---------- */
+.life-block { border-left-color: var(--resolve); }
+.life-value { color: var(--text); }
+.life-value.critical { color: var(--red); }
+
+/* ---------- 行動按鈕：固定三個欄位，按鈕數量變化時位置不跳 ---------- */
+#action-buttons {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 150px));
+  grid-template-areas: "draw end quit";
+  justify-content: center;
+  gap: 10px;
+}
+#action-buttons .btn { width: 100%; min-height: 46px; padding: 8px 10px; line-height: 1.25; }
+#action-buttons .btn.is-paid { background: linear-gradient(135deg, #ffc84a, #ff8a4a); color: #2a1300; }
+#btn-draw-hazard, #btn-draw-card { grid-area: draw; }
+#btn-end-battle { grid-area: end; }
+#btn-give-up { grid-area: quit; }
+/* 隱藏的按鈕保留位置，只是看不到也點不到 */
+#action-buttons .btn.hidden { display: block !important; visibility: hidden; pointer-events: none; }
+/* 抽險境卡與抽戰鬥卡共用同一格，看不到的那顆不佔視覺 */
+#action-buttons .btn.hidden#btn-draw-hazard,
+#action-buttons .btn.hidden#btn-draw-card { opacity: 0; }
+
+/* ---------- 平板與手機（≤1200px） ---------- */
+@media (max-width: 1200px) {
+  :root { --hud-h: 58px; --bar-h: 76px; }
+
+  body { padding-top: var(--hud-h); padding-bottom: calc(var(--bar-h) + env(safe-area-inset-bottom)); }
+
+  /* 頂部狀態列：生命、階段、難度一直看得到 */
+  #left-panel .player-status {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 900;
+    height: var(--hud-h);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 12px;
+    border-radius: 0;
+    border-width: 0 0 1px;
+    background: rgba(9, 14, 34, 0.9);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    animation: none;
+  }
+  #left-panel .player-status h3 { display: none; }
+  #left-panel .player-status .status-block {
+    margin: 0;
+    padding: 4px 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    border-left-width: 0;
+    background: transparent;
+  }
+  #left-panel .player-status .status-icon { margin: 0; font-size: 16px; }
+  #left-panel .player-status .status-info { margin: 0; gap: 6px; flex-direction: column; align-items: flex-start; }
+  #left-panel .player-status .status-label { font-size: 10px; line-height: 1; }
+  #left-panel .player-status .status-value { font-size: 18px; line-height: 1.1; }
+  #left-panel .player-status .life-block { flex: 1 1 auto; }
+  #left-panel .player-status .life-bar { width: 80px; flex: 0 1 80px; height: 6px; }
+  #left-panel .player-status .phase-block { flex: 0 0 auto; }
+  #left-panel .player-status .phase-progress { margin: 0; }
+  #left-panel .player-status .difficulty-block { flex: 0 0 auto; }
+
+  /* 其餘左側資訊排成兩欄放在遊戲區下方 */
+  #left-panel { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+
+  /* 底部按鈕列 */
+  #action-buttons {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    z-index: 900;
+    padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
+    grid-template-columns: repeat(3, minmax(0, 200px));
+    background: rgba(9, 14, 34, 0.92);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-top: 1px solid var(--line);
+    max-width: none;
+  }
+
+  #resolve-area { justify-content: center; }
+}
+
+@media (max-width: 768px) {
+  /* 險境卡與掠奪艦卡維持原尺寸，避免內容被裁切 */
+  .hazard-card, .raider-card, #active-hazard { width: 100px; height: 140px; }
+  #hazard-area { flex-direction: row; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px; }
+  #hazard-display { flex: 1 1 220px; min-height: 0; }
+  #current-hazard { flex-direction: row; justify-content: center; }
+  #hazard-choice-cards { gap: 12px; }
+  #battle-info { gap: 6px; }
+  #played-cards { gap: 8px; justify-content: flex-start; }
+  #resolve-area { flex-direction: row; }
+  section { padding: 12px; margin-bottom: 10px; }
+}
+
+@media (max-width: 480px) {
+  #left-panel .player-status { gap: 2px; padding: 6px 6px; }
+  #left-panel .player-status .status-block { padding: 4px 6px; gap: 6px; }
+  #left-panel .player-status .life-bar { width: 56px; flex-basis: 56px; }
+  #left-panel .player-status .difficulty-block .status-icon,
+  #left-panel .player-status .phase-block .status-icon { display: none; }
+  #left-panel .player-status .phase-progress .phase-connector { width: 6px; }
+  #hazard-deck { display: none; }
+  .btn { font-size: 13px; }
+}
+
+.modal-content > .btn { margin-top: 18px; min-width: 140px; }
+#game-over-score h4 { font-size: 18px; margin: 10px 0 6px; }
