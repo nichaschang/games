@@ -8,6 +8,7 @@ async function main() {
   // 初始化 UI
   initUI();
   hydrateIcons();
+  initAI();
 
   // 載入卡牌資料
   showMessage('載入遊戲資料中...');

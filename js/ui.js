@@ -545,7 +545,9 @@ function renderFightingCard(card) {
   const isAging = card.isAging;
   const cardClass = isAging ? 'aging-card' : 'fighting-card';
   const destroyedClass = card.isDestroyed ? 'destroyed' : '';
-  const actionable = !isAging && card.ability && !card.abilityUsed && !card.isDestroyed ? 'is-actionable' : '';
+  // 綠色階段沒辦法再降階，「階段 -1」不顯示成可點
+  const blocked = card.ability === 'step-1' && gameState.phase === 'green';
+  const actionable = !isAging && card.ability && !card.abilityUsed && !card.isDestroyed && !blocked ? 'is-actionable' : '';
 
   let displayValue = card.fightingValue;
   if (card.isDoubled) displayValue = `${card.fightingValue}×2`;

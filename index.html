@@ -490,6 +490,44 @@
   </aside>
   </div>
 
+    <!-- AI 代玩：浮動按鈕＋側邊面板 -->
+    <button id="ai-fab" type="button" aria-controls="ai-panel" aria-expanded="false">
+      <span class="ai-fab-dot"></span><span id="ai-fab-text">AI 代玩</span>
+    </button>
+    <aside id="ai-panel" class="hidden" aria-label="AI 代玩">
+      <div class="ai-head">
+        <h3>AI 代玩</h3>
+        <button id="ai-close" type="button" class="btn-small" aria-label="關閉">✕</button>
+      </div>
+
+      <label class="ai-label" for="ai-key">OpenAI API key</label>
+      <div class="ai-key-row">
+        <input id="ai-key" type="password" autocomplete="off" spellcheck="false" placeholder="sk-..." inputmode="text">
+        <button id="ai-key-toggle" type="button" class="btn-small">顯示</button>
+      </div>
+      <label class="ai-check"><input id="ai-remember" type="checkbox"> 記住在這台電腦（存在瀏覽器裡，可隨時清除）</label>
+      <p class="ai-note">key 只會送到 api.openai.com，不會寫進遊戲檔案或傳到其他地方。建議用專用專案的 key，並在 OpenAI 後台設預算上限。</p>
+
+      <label class="ai-label" for="ai-model">模型</label>
+      <div class="ai-key-row">
+        <select id="ai-model"><option value="">先輸入 key，再按「載入模型」</option></select>
+        <button id="ai-load-models" type="button" class="btn-small">載入模型</button>
+      </div>
+      <p class="ai-note">名稱有 mini、nano 的通常比較便宜、比較快。</p>
+
+      <div class="ai-actions">
+        <button id="ai-start" type="button" class="btn btn-primary">開始 AI 操作</button>
+        <button id="ai-stop" type="button" class="btn btn-danger" disabled>停止</button>
+      </div>
+      <button id="ai-clear" type="button" class="btn-small ai-clear">清除 key</button>
+
+      <div class="ai-status" role="status" aria-live="polite">
+        <div class="ai-stats"><span>步數 <b id="ai-steps">0</b> / <span id="ai-max-steps">200</span></span><span>Token <b id="ai-tokens">0</b></span></div>
+        <div id="ai-state">待命中</div>
+        <ol id="ai-thoughts"></ol>
+      </div>
+    </aside>
+
     <!-- 模態框：查看棄牌堆 -->
     <div id="modal-discard-view" class="modal hidden">
       <div class="modal-content modal-large">
@@ -569,6 +607,7 @@
   <script src="js/glyphs.js" defer></script>
   <script src="js/game.js" defer></script>
   <script src="js/ui.js" defer></script>
+  <script src="js/ai.js" defer></script>
   <script src="js/main.js" defer></script>
 </body>
 </html>
