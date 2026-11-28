@@ -222,8 +222,16 @@ function updateStatusBar(summary) {
   elements.lifeDisplay.classList.toggle('critical', summary.life <= 5);
 
   const lifeBlock = elements.lifeDisplay.closest('.status-block');
-  if (fxState.life !== null && summary.life < fxState.life) pulseClass(lifeBlock, 'fx-hit');
-  if (fxState.life !== null && summary.life > fxState.life) pulseClass(lifeBlock, 'fx-heal');
+  if (fxState.life !== null && summary.life < fxState.life) {
+    const lost = fxState.life - summary.life;
+    pulseClass(lifeBlock, 'fx-hit');
+    floatText(elements.lifeDisplay, `−${lost}`, 'damage');
+    screenHit(lost);
+  }
+  if (fxState.life !== null && summary.life > fxState.life) {
+    pulseClass(lifeBlock, 'fx-heal');
+    floatText(elements.lifeDisplay, `+${summary.life - fxState.life}`, 'heal');
+  }
   fxState.life = summary.life;
 
   elements.phaseDisplay.textContent = PHASE_NAMES[summary.phase];
@@ -355,6 +363,7 @@ function updateBattleArea(summary) {
     elements.currentHazard.classList.add('hidden');
     fxState.choiceKey = null;
     fxState.hazardKey = null;
+    setScene(null);
   }
 
   // 已出的戰鬥卡
@@ -375,7 +384,7 @@ function renderHazardChoices(choices) {
       ${renderHazardCardContent(hazard)}
     </button>`
   ).join('');
-  dealIn(elements.hazardChoiceCards.children);
+  flyFrom(document.getElementById('hazard-deck'), elements.hazardChoiceCards.children);
 
   // 綁定選擇事件：選中的放大、另一張淡出，再進入戰鬥
   const cards = elements.hazardChoiceCards.querySelectorAll('.card');
@@ -414,6 +423,7 @@ function renderCurrentHazard(battle, phase) {
   const hazardKey = hazard.instanceId;
   if (hazardKey !== fxState.hazardKey) {
     fxState.hazardKey = hazardKey;
+    setScene(hazard.image);
     fxState.winning = null;
     dealIn([elements.activeHazard], 'fx-reveal');
   }
@@ -433,6 +443,16 @@ function renderCurrentHazard(battle, phase) {
     pulseClass(elements.battleDifference.closest('#battle-info'), 'fx-turn-winning');
   }
   fxState.winning = winning;
+}
+
+/**
+ * 戰場背景：目前險境的插圖鋪在險境區後面
+ */
+function setScene(image) {
+  const area = document.getElementById('hazard-area');
+  // 轉成絕對網址：CSS 變數裡的相對路徑會以 css/ 資料夾為基準
+  if (image) area.style.setProperty('--scene', `url("${new URL(image, document.baseURI).href}")`);
+  area.classList.toggle('has-scene', Boolean(image));
 }
 
 /**
@@ -511,7 +531,15 @@ function renderPlayedCards(cards) {
   // 新抽到的卡才播發牌動畫
   const fresh = [...elements.playedCards.querySelectorAll('.card')]
     .filter(el => !fxState.playedIds.has(el.dataset.instanceId));
-  dealIn(fresh);
+  flyFrom(elements.resolveDeck, fresh);
+  // 落地後在卡上飄出戰力
+  const byId = new Map(cards.map(c => [c.instanceId, c]));
+  fresh.forEach((el, i) => {
+    const card = byId.get(el.dataset.instanceId);
+    const value = card ? getCardFightingValue(card) : 0;
+    if (!value) return;
+    setTimeout(() => floatText(el, value > 0 ? `+${value}` : `${value}`, value > 0 ? 'power' : 'damage'), 420 + i * 110);
+  });
   fxState.playedIds = new Set(cards.map(c => c.instanceId));
 
   // 綁定卡牌點擊事件（用於能力）
@@ -896,11 +924,14 @@ function handleVictory(result) {
     addLog(`損耗卡效果：扣除 ${result.lifeLost} 生命`, LogType.WARNING);
   }
 
+  // 打贏的險境卡變成獎勵卡，飛進棄牌堆
+  if (result.rewardCard) ghostFly(elements.activeHazard, elements.resolveDiscardDeck);
   finalizeBattle(0); // 勝利時不額外扣生命
   updateUI();
   showMessage(message);
   if (!gameState.gameOver) {
     showBanner('勝利！', result.rewardCard ? `獲得「${result.rewardCard.name}」` : '掠奪艦被擊退了', 'win');
+    sparks(document.querySelector('.fx-banner'), 22);
   }
 
   // 檢查遊戲結束

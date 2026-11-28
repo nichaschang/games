@@ -454,3 +454,107 @@ button.card {
 .hazard-card .hazard-reward { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; column-gap: 4px; row-gap: 0; }
 .hazard-card .reward-label { opacity: 0.7; }
 .hazard-card .reward-ability { flex-basis: 100%; justify-content: center; }
+
+/* ================= 第三輪：大卡面＋戰場背景 ================= */
+/* 險境卡放大，插圖佔一半以上 */
+#hazard-choice-cards .card.hazard-card { width: 150px; height: 214px; }
+#active-hazard, #active-hazard.hazard-card, #active-hazard.raider-card { width: 170px; height: 240px; }
+.hazard-art { height: 54%; }
+.hazard-card .hazard-name { font-size: 13px; bottom: 5px; }
+.hazard-card .hazard-value { width: 26px; height: 26px; font-size: 13px; }
+.hazard-card .hazard-free-cards { font-size: 11px; }
+.hazard-card .reward-label { font-size: 10px; }
+.hazard-card .reward-value { font-size: 18px; }
+.reward-ability { font-size: 10px; }
+.reward-ability .chip-icon { width: 12px; height: 12px; }
+#active-hazard .raider-art { width: 72px; height: 72px; }
+#active-hazard .raider-value { font-size: 34px; }
+
+/* 插圖慢慢推近（Ken Burns），讓靜態照片有鏡頭感 */
+.hazard-art img { animation: fx-kenburns 14s ease-in-out infinite alternate; transform-origin: 60% 40%; }
+
+/* 戰場背景：目前險境的照片鋪滿整個區塊，壓暗後緩慢平移 */
+#hazard-area { position: relative; overflow: hidden; isolation: isolate; }
+#hazard-area::before {
+  content: "";
+  position: absolute;
+  inset: -12%;
+  z-index: -1;
+  background: var(--scene, none) center / cover no-repeat;
+  filter: blur(3px) brightness(0.42) saturate(1.25);
+  opacity: 0;
+  transition: opacity 700ms ease;
+  animation: fx-pan 32s ease-in-out infinite alternate;
+}
+#hazard-area.has-scene::before { opacity: 1; }
+#hazard-area.has-scene #battle-info { text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8); }
+#hazard-area.has-scene .battle-stat .value { font-size: 26px; }
+
+/* 掠奪艦：艦影懸浮、引擎光脈動 */
+.raider-art { animation: fx-hover 3.2s ease-in-out infinite; }
+
+@keyframes fx-kenburns { from { transform: scale(1) translate(0, 0); } to { transform: scale(1.14) translate(-3%, 2%); } }
+@keyframes fx-pan { from { transform: translate(-3%, -2%) scale(1.02); } to { transform: translate(3%, 2%) scale(1.08); } }
+@keyframes fx-hover {
+  0%, 100% { transform: translateY(0); filter: drop-shadow(0 0 6px rgba(176, 124, 255, 0.5)); }
+  50% { transform: translateY(-5px); filter: drop-shadow(0 0 14px rgba(176, 124, 255, 0.95)); }
+}
+
+@media (max-width: 768px) {
+  #hazard-choice-cards .card.hazard-card { width: 140px; height: 200px; }
+  #active-hazard, #active-hazard.hazard-card, #active-hazard.raider-card { width: 150px; height: 214px; }
+  .hazard-art { height: 50%; }
+}
+@media (max-width: 400px) {
+  #hazard-choice-cards .card.hazard-card { width: 138px; height: 196px; }
+  #active-hazard, #active-hazard.hazard-card, #active-hazard.raider-card { width: 140px; height: 200px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hazard-art img, #hazard-area::before, .raider-art { animation: none; }
+}
+
+/* ================= 動作演出用的浮動元素 ================= */
+.fx-float {
+  position: fixed;
+  z-index: 1200;
+  pointer-events: none;
+  font-weight: 800;
+  font-size: 26px;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.45), 0 0 14px currentColor;
+  will-change: transform, opacity;
+}
+.fx-float-damage { color: #ff5a6a; }
+.fx-float-heal { color: #3ddc84; }
+.fx-float-power { color: #7ff0ff; font-size: 22px; }
+
+.fx-ghost { position: fixed; z-index: 1150; margin: 0; pointer-events: none; will-change: transform, opacity; }
+
+.fx-vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 1050;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(ellipse at center, transparent 45%, rgba(255, 40, 70, 0.55) 100%);
+}
+
+.fx-spark {
+  position: fixed;
+  z-index: 1150;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  pointer-events: none;
+  box-shadow: 0 0 10px currentColor;
+  will-change: transform, opacity;
+}
+
+/* 飛行中的卡片需要 3D 翻轉的透視 */
+#played-cards, #hazard-choice-cards { perspective: 900px; }
+
+@media (max-width: 1200px) {
+  #left-panel .player-status .status-label { white-space: nowrap; }
+}

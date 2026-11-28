@@ -111,3 +111,110 @@ function hydrateIcons(root = document) {
     if (!el.querySelector('svg')) el.innerHTML = iconSvg(el.dataset.icon);
   });
 }
+
+/* ================= 動作演出（Web Animations API） ================= */
+
+function rectCenter(el) {
+  const r = el.getBoundingClientRect();
+  return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height };
+}
+
+/**
+ * 卡牌從某個牌堆飛到目前位置，途中翻面
+ */
+function flyFrom(sourceEl, cards) {
+  const src = sourceEl ? rectCenter(sourceEl) : null;
+  if (!src || src.w === 0 || reducedMotion()) { dealIn(cards); return; }
+  [...cards].forEach((card, i) => {
+    const dst = rectCenter(card);
+    const dx = src.x - dst.x;
+    const dy = src.y - dst.y;
+    card.animate([
+      { transform: `translate(${dx}px, ${dy}px) rotate(-14deg) rotateY(180deg) scale(0.75)`, opacity: 0.4, offset: 0 },
+      { transform: `translate(${dx * 0.35}px, ${dy * 0.35 - 40}px) rotate(-4deg) rotateY(90deg) scale(1.08)`, opacity: 1, offset: 0.55 },
+      { transform: 'translate(0, 0) rotate(0) rotateY(0) scale(1)', opacity: 1 }
+    ], { duration: 560, delay: i * 110, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'backwards' });
+  });
+}
+
+/**
+ * 在元素上方飄出文字（傷害、回血、戰力）
+ */
+function floatText(anchorEl, text, type = 'info') {
+  if (!anchorEl) return;
+  const c = rectCenter(anchorEl);
+  if (c.w === 0) return;
+  const el = document.createElement('div');
+  el.className = `fx-float fx-float-${type}`;
+  el.textContent = text;
+  el.style.left = `${c.x}px`;
+  el.style.top = `${c.y}px`;
+  document.body.appendChild(el);
+  const rise = reducedMotion() ? 0 : 56;
+  el.animate([
+    { transform: 'translate(-50%, -50%) scale(0.6)', opacity: 0 },
+    { transform: 'translate(-50%, -80%) scale(1.25)', opacity: 1, offset: 0.2 },
+    { transform: `translate(-50%, calc(-50% - ${rise}px)) scale(1)`, opacity: 0 }
+  ], { duration: 1100, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }).onfinish = () => el.remove();
+}
+
+/**
+ * 複製一張卡，飛到目標（例如棄牌堆）後消失；用在元素即將被重畫時
+ */
+function ghostFly(fromEl, toEl, { delay = 0 } = {}) {
+  if (!fromEl || !toEl || reducedMotion()) return;
+  const from = fromEl.getBoundingClientRect();
+  const to = rectCenter(toEl);
+  if (from.width === 0) return;
+  const ghost = fromEl.cloneNode(true);
+  ghost.removeAttribute('id');
+  ghost.classList.add('fx-ghost');
+  Object.assign(ghost.style, { left: `${from.left}px`, top: `${from.top}px`, width: `${from.width}px`, height: `${from.height}px` });
+  document.body.appendChild(ghost);
+  const dx = to.x - (from.left + from.width / 2);
+  const dy = to.y - (from.top + from.height / 2);
+  ghost.animate([
+    { transform: 'translate(0, 0) scale(1) rotate(0)', opacity: 1 },
+    { transform: `translate(${dx * 0.2}px, ${dy * 0.2 - 30}px) scale(1.12) rotate(-6deg)`, opacity: 1, offset: 0.3 },
+    { transform: `translate(${dx}px, ${dy}px) scale(0.35) rotate(12deg)`, opacity: 0.2 }
+  ], { duration: 700, delay, easing: 'cubic-bezier(0.55, 0, 0.45, 1)', fill: 'both' }).onfinish = () => ghost.remove();
+}
+
+/**
+ * 畫面震動＋紅色暈影（受傷）
+ */
+function screenHit(strength = 1) {
+  const vignette = document.querySelector('.fx-vignette') || Object.assign(document.body.appendChild(document.createElement('div')), { className: 'fx-vignette' });
+  vignette.animate([{ opacity: 0 }, { opacity: Math.min(1, 0.55 + strength * 0.1) }, { opacity: 0 }], { duration: 650, easing: 'ease-out' });
+  if (reducedMotion()) return;
+  const amp = Math.min(10, 3 + strength * 1.5);
+  document.getElementById('game-container')?.animate([
+    { transform: 'translate(0, 0)' },
+    { transform: `translate(${-amp}px, ${amp / 2}px)` },
+    { transform: `translate(${amp}px, ${-amp / 2}px)` },
+    { transform: `translate(${-amp / 2}px, 0)` },
+    { transform: 'translate(0, 0)' }
+  ], { duration: 380, easing: 'ease-out' });
+}
+
+/**
+ * 從元素中心噴出火花（勝利）
+ */
+function sparks(anchorEl, count = 18, colors = ['#3ddc84', '#3ad1ff', '#ffc84a']) {
+  if (!anchorEl || reducedMotion()) return;
+  const c = rectCenter(anchorEl);
+  for (let i = 0; i < count; i++) {
+    const p = document.createElement('span');
+    p.className = 'fx-spark';
+    p.style.left = `${c.x}px`;
+    p.style.top = `${c.y}px`;
+    p.style.background = colors[i % colors.length];
+    document.body.appendChild(p);
+    const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+    const dist = 70 + Math.random() * 90;
+    p.animate([
+      { transform: 'translate(-50%, -50%) scale(1)', opacity: 1 },
+      { transform: `translate(calc(-50% + ${Math.cos(angle) * dist}px), calc(-50% + ${Math.sin(angle) * dist + 30}px)) scale(0.2)`, opacity: 0 }
+    ], { duration: 700 + Math.random() * 400, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }).onfinish = () => p.remove();
+  }
+}
