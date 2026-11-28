@@ -204,7 +204,7 @@ export function drawFightingCard(isFree = false) {
   // 檢查牌堆是否需要重洗
   let reshuffleInfo = null;
   if (gameState.resolveDeck.length === 0) {
-    reshuffleInfo = reshuffle意志牌堆Deck();
+    reshuffleInfo = reshuffleResolveDeck();
   }
 
   // 抽卡
@@ -249,7 +249,7 @@ function getCurrentExtraDrawCost() {
  * 重洗 意志牌堆（加入損耗卡）
  * @returns {Object} - 重洗資訊
  */
-function reshuffle意志牌堆Deck() {
+function reshuffleResolveDeck() {
   let agingCardAdded = null;
 
   // 抽一張損耗卡
@@ -423,7 +423,7 @@ export function useAbility(cardInstanceId, targetInstanceId = null) {
       // 抽一張新卡
       let exchangeReshuffleInfo = null;
       if (gameState.resolveDeck.length === 0) {
-        exchangeReshuffleInfo = reshuffle意志牌堆Deck();
+        exchangeReshuffleInfo = reshuffleResolveDeck();
       }
       const newCard = drawCard(gameState.resolveDeck);
       if (newCard) {

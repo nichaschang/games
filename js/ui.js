@@ -60,7 +60,7 @@ function cacheElements() {
     phaseDots: document.querySelectorAll('.phase-progress .phase-dot'),
 
     // 左側面板 - 牌堆狀態
-    left意志牌堆Count: document.getElementById('left-resolve-count'),
+    leftResolveCount: document.getElementById('left-resolve-count'),
     leftDiscardCount: document.getElementById('left-discard-count'),
     leftHazardCount: document.getElementById('left-hazard-count'),
     leftAgingCount: document.getElementById('left-aging-count'),
@@ -272,8 +272,8 @@ function updateLeftPanel(summary) {
   }
 
   // 更新牌堆計數
-  if (elements.left意志牌堆Count) {
-    elements.left意志牌堆Count.textContent = summary.resolveDeckCount;
+  if (elements.leftResolveCount) {
+    elements.leftResolveCount.textContent = summary.resolveDeckCount;
   }
   if (elements.leftDiscardCount) {
     elements.leftDiscardCount.textContent = summary.resolveDiscardCount;
