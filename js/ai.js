@@ -198,25 +198,41 @@ async function aiRequest(path, options = {}) {
   }
 }
 
+// 只允許一般對話模型；會上網搜尋、操作電腦或處理語音圖片的模型一律不用
+const AI_MODEL_ALLOWED = /^(gpt-|o\d|chatgpt-)/;
+const AI_MODEL_BLOCKED = /(search|computer|deep-research|audio|realtime|tts|transcribe|image|embedding|instruct|moderation|dall|whisper|codex)/i;
+
+function aiIsSafeModel(id) {
+  return typeof id === 'string' && AI_MODEL_ALLOWED.test(id) && !AI_MODEL_BLOCKED.test(id);
+}
+
 async function aiLoadModels() {
   const data = await aiRequest('/models');
-  const skip = /(audio|realtime|tts|transcribe|image|search|embedding|instruct|moderation|dall|whisper|codex|computer)/i;
   return (data.data || [])
     .map(m => m.id)
-    .filter(id => /^(gpt-|o\d|chatgpt-)/.test(id) && !skip.test(id))
+    .filter(aiIsSafeModel)
     .sort((a, b) => b.localeCompare(a));
+}
+
+/**
+ * 組出送給 OpenAI 的請求內容：只放這四個欄位。
+ * 不帶 tools、tool_choice、web_search_options 等任何工具或搜尋設定，模型就無法上網或呼叫工具。
+ */
+function aiBuildBody(model, userContent) {
+  if (!aiIsSafeModel(model)) throw new Error(`不允許使用這個模型：${String(model).slice(0, 40)}`);
+  const body = {
+    model,
+    messages: [{ role: 'system', content: AI_SYSTEM_PROMPT }, { role: 'user', content: userContent }],
+    response_format: { type: 'json_object' }
+  };
+  const allowedKeys = ['model', 'messages', 'response_format'];
+  if (Object.keys(body).some(k => !allowedKeys.includes(k))) throw new Error('請求內容含有不允許的欄位');
+  return JSON.stringify(body);
 }
 
 async function aiDecide(obs, model) {
   const user = JSON.stringify({ state: obs.state, legal_actions: obs.legal }, null, 0);
-  const data = await aiRequest('/chat/completions', {
-    method: 'POST',
-    body: JSON.stringify({
-      model,
-      messages: [{ role: 'system', content: AI_SYSTEM_PROMPT }, { role: 'user', content: user }],
-      response_format: { type: 'json_object' }
-    })
-  });
+  const data = await aiRequest('/chat/completions', { method: 'POST', body: aiBuildBody(model, user) });
   ai.tokens += data?.usage?.total_tokens || 0;
   const text = data?.choices?.[0]?.message?.content || '';
   let action;
@@ -256,7 +272,7 @@ async function aiLoop() {
     } catch (err) {
       ai.errors++;
       aiSetState(err.message, true);
-      if (!ai.running || ai.errors >= AI_MAX_ERRORS || /key|額度|模型|網路/.test(err.message)) {
+      if (!ai.running || ai.errors >= AI_MAX_ERRORS || /key|額度|模型|網路|不允許使用|不允許的欄位/.test(err.message)) {
         aiStop(ai.errors >= AI_MAX_ERRORS ? `連續出錯 ${AI_MAX_ERRORS} 次，已停止：${err.message}` : err.message);
         break;
       }
@@ -298,6 +314,7 @@ function aiStart() {
   ai.key = aiEls.key.value.trim();
   if (!ai.key) { aiSetState('請先輸入 API key', true); return; }
   if (!aiEls.model.value) { aiSetState('請先載入並選擇模型', true); return; }
+  if (!aiIsSafeModel(aiEls.model.value)) { aiSetState('這個模型可能會上網搜尋或操作工具，不允許使用', true); return; }
   if (aiVisible('modal-difficulty')) { aiSetState('請先選擇難度開始遊戲', true); return; }
   aiPersistKey();
   Object.assign(ai, { running: true, steps: 0, tokens: 0, errors: 0 });
