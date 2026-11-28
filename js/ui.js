@@ -1,21 +1,5 @@
 // ui.js - UI 渲染與事件處理
 
-import { getAbilityText, getCardFightingValue } from './cards.js';
-import {
-  gameState,
-  getGameSummary,
-  drawHazardChoices,
-  selectHazard,
-  drawFightingCard,
-  useAbility,
-  endBattle,
-  giveUpBattle,
-  destroyCardWithPoints,
-  finalizeBattle,
-  startRaiderBattle,
-  calculateScore
-} from './game.js';
-import { setNumber, pulseClass, showBanner, dealIn, wait } from './fx.js';
 
 const PHASE_NAMES = { green: '綠色', yellow: '黃色', red: '紅色', raider: '掠奪艦' };
 
@@ -54,7 +38,7 @@ const LogType = {
 /**
  * 初始化 UI
  */
-export function initUI() {
+function initUI() {
   cacheElements();
   bindEvents();
 }
@@ -219,7 +203,7 @@ function bindEvents() {
 /**
  * 更新整個 UI
  */
-export function updateUI() {
+function updateUI() {
   const summary = getGameSummary();
 
   updateStatusBar(summary);
@@ -608,7 +592,7 @@ function showRaiderSelection(raiders) {
 /**
  * 顯示訊息
  */
-export function showMessage(message) {
+function showMessage(message) {
   elements.gameMessage.textContent = message;
   elements.gameMessage.classList.add('new-card');
   setTimeout(() => elements.gameMessage.classList.remove('new-card'), 300);
@@ -1101,7 +1085,7 @@ function showGameOver() {
 /**
  * 顯示難度選擇
  */
-export function showDifficultySelection() {
+function showDifficultySelection() {
   showModal('difficulty');
 }
 
@@ -1159,7 +1143,7 @@ function getTimeString() {
  * @param {string} message - 日誌訊息
  * @param {string} type - 日誌類型
  */
-export function addLog(message, type = LogType.INFO) {
+function addLog(message, type = LogType.INFO) {
   const entry = document.createElement('div');
   entry.className = `log-entry log-${type}`;
   entry.innerHTML = `<span class="log-time">${getTimeString()}</span>${message}`;
@@ -1186,7 +1170,7 @@ function clearLog() {
 /**
  * 初始化日誌（遊戲開始時調用）
  */
-export function initLog(difficulty) {
+function initLog(difficulty) {
   clearLog();
   uiState.battleCount = 0;
   // 新的一局不播「扣血／換階段」等差異動畫

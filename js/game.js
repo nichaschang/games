@@ -1,19 +1,8 @@
 // game.js - 遊戲核心邏輯
 
-import {
-  shuffle,
-  drawCard,
-  drawCards,
-  discardCards,
-  reshuffleDiscard,
-  createCardInstance,
-  createRewardCard,
-  calculateTotalFightingValue,
-  getCardFightingValue
-} from './cards.js';
 
 // 遊戲狀態
-export const gameState = {
+const gameState = {
   phase: 'green',
   life: 20,
   maxLife: 22,
@@ -42,30 +31,23 @@ export const gameState = {
 };
 
 /**
- * 載入所有卡牌資料
+ * 載入所有卡牌資料（由 data/*.js 放進 window.CARD_DATA，雙擊 index.html 也能讀到）
  */
-export async function loadCardData() {
-  try {
-    const [fighting, hazards, aging, raiders] = await Promise.all([
-      fetch('./data/fighting-cards.json').then(r => r.json()),
-      fetch('./data/hazard-cards.json').then(r => r.json()),
-      fetch('./data/aging-cards.json').then(r => r.json()),
-      fetch('./data/raider-cards.json').then(r => r.json())
-    ]);
-
-    gameState.cardData = { fighting, hazards, aging, raiders };
-    return true;
-  } catch (error) {
-    console.error('載入卡牌資料失敗:', error);
+async function loadCardData() {
+  const { fighting, hazards, aging, raiders } = window.CARD_DATA || {};
+  if (!fighting || !hazards || !aging || !raiders) {
+    console.error('載入卡牌資料失敗：data/*.js 沒有載入');
     return false;
   }
+  gameState.cardData = { fighting, hazards, aging, raiders };
+  return true;
 }
 
 /**
  * 初始化遊戲
  * @param {number} difficulty - 難度等級 (1-4)
  */
-export function initGame(difficulty = 1) {
+function initGame(difficulty = 1) {
   gameState.difficultyLevel = difficulty;
   gameState.phase = 'green';
   gameState.life = difficulty === 4 ? 18 : 20;
@@ -119,7 +101,7 @@ export function initGame(difficulty = 1) {
  * 抽取險境卡選擇
  * @returns {Object} - 包含兩張險境卡的選擇
  */
-export function drawHazardChoices() {
+function drawHazardChoices() {
   // 檢查是否需要進入下一階段
   if (gameState.hazardDeck.length < 2) {
     if (!advancePhase()) {
@@ -148,7 +130,7 @@ export function drawHazardChoices() {
  * 選擇險境卡
  * @param {number} index - 選擇的險境卡索引 (0 或 1)
  */
-export function selectHazard(index) {
+function selectHazard(index) {
   if (!gameState.currentBattle || !gameState.currentBattle.hazardChoices) {
     return false;
   }
@@ -174,7 +156,7 @@ export function selectHazard(index) {
  * @param {boolean} isFree - 是否為免費抽卡
  * @returns {Object|null} - 抽到的卡，或 null 表示無法抽卡
  */
-export function drawFightingCard(isFree = false) {
+function drawFightingCard(isFree = false) {
   if (!gameState.currentBattle || !gameState.currentBattle.selectedHazard) {
     return null;
   }
@@ -315,7 +297,7 @@ function updateBattleValue() {
  * @param {string} targetInstanceId - 目標卡牌 ID（如果需要）
  * @returns {Object} - 使用結果
  */
-export function useAbility(cardInstanceId, targetInstanceId = null) {
+function useAbility(cardInstanceId, targetInstanceId = null) {
   const battle = gameState.currentBattle;
   if (!battle) return { error: true, message: '沒有進行中的戰鬥' };
 
@@ -460,7 +442,7 @@ export function useAbility(cardInstanceId, targetInstanceId = null) {
  * 結束戰鬥（嘗試獲勝）
  * @returns {Object} - 戰鬥結果
  */
-export function endBattle() {
+function endBattle() {
   const battle = gameState.currentBattle;
   if (!battle || !battle.selectedHazard) {
     return { error: true, message: '沒有進行中的戰鬥' };
@@ -530,7 +512,7 @@ export function endBattle() {
  * 放棄戰鬥（故意失敗）
  * @returns {Object} - 結果
  */
-export function giveUpBattle() {
+function giveUpBattle() {
   const battle = gameState.currentBattle;
   if (!battle || !battle.selectedHazard) {
     return { error: true, message: '沒有進行中的戰鬥' };
@@ -550,7 +532,7 @@ export function giveUpBattle() {
  * @param {number} availablePoints - 可用點數
  * @returns {Object} - 結果
  */
-export function destroyCardWithPoints(cardInstanceId, availablePoints) {
+function destroyCardWithPoints(cardInstanceId, availablePoints) {
   const battle = gameState.currentBattle;
   if (!battle) return { error: true, message: '沒有進行中的戰鬥' };
 
@@ -574,7 +556,7 @@ export function destroyCardWithPoints(cardInstanceId, availablePoints) {
  * 完成戰鬥結算
  * @param {number} finalLifeLost - 最終損失的生命值
  */
-export function finalizeBattle(finalLifeLost) {
+function finalizeBattle(finalLifeLost) {
   const battle = gameState.currentBattle;
   if (!battle) return;
 
@@ -631,7 +613,7 @@ function advancePhase() {
  * @param {number} raiderIndex - 掠奪艦索引 (0 或 1)
  * @returns {Object} - 掠奪艦資料
  */
-export function startRaiderBattle(raiderIndex) {
+function startRaiderBattle(raiderIndex) {
   const raider = gameState.raiders[raiderIndex];
   if (!raider || raider.defeated) {
     return null;
@@ -655,7 +637,7 @@ export function startRaiderBattle(raiderIndex) {
 /**
  * 獲取遊戲狀態摘要
  */
-export function getGameSummary() {
+function getGameSummary() {
   return {
     phase: gameState.phase,
     life: gameState.life,
@@ -677,7 +659,7 @@ export function getGameSummary() {
 /**
  * 計算最終分數
  */
-export function calculateScore() {
+function calculateScore() {
   let score = 0;
 
   // 剩餘生命

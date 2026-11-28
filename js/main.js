@@ -1,7 +1,5 @@
 // main.js - 程式入口、初始化
 
-import { loadCardData, initGame } from './game.js';
-import { initUI, updateUI, showDifficultySelection, showMessage, initLog } from './ui.js';
 
 /**
  * 應用程式入口

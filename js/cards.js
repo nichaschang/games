@@ -5,7 +5,7 @@
  * @param {Array} deck - 要洗的牌堆
  * @returns {Array} - 洗好的牌堆
  */
-export function shuffle(deck) {
+function shuffle(deck) {
   const shuffled = [...deck];
   for (let i = shuffled.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -19,7 +19,7 @@ export function shuffle(deck) {
  * @param {Array} deck - 牌堆
  * @returns {Object|null} - 抽出的牌，如果牌堆空則返回 null
  */
-export function drawCard(deck) {
+function drawCard(deck) {
   if (deck.length === 0) return null;
   return deck.pop();
 }
@@ -30,7 +30,7 @@ export function drawCard(deck) {
  * @param {number} count - 要抽的張數
  * @returns {Array} - 抽出的牌
  */
-export function drawCards(deck, count) {
+function drawCards(deck, count) {
   const cards = [];
   for (let i = 0; i < count && deck.length > 0; i++) {
     cards.push(deck.pop());
@@ -43,7 +43,7 @@ export function drawCards(deck, count) {
  * @param {Array} discard - 棄牌堆
  * @param {Object|Array} cards - 單張卡或卡牌陣列
  */
-export function discardCards(discard, cards) {
+function discardCards(discard, cards) {
   if (Array.isArray(cards)) {
     discard.push(...cards);
   } else {
@@ -57,7 +57,7 @@ export function discardCards(discard, cards) {
  * @param {Array} discard - 棄牌堆
  * @returns {Array} - 新的牌堆
  */
-export function reshuffleDiscard(deck, discard) {
+function reshuffleDiscard(deck, discard) {
   const combined = [...deck, ...discard];
   discard.length = 0; // 清空棄牌堆
   return shuffle(combined);
@@ -69,7 +69,7 @@ export function reshuffleDiscard(deck, discard) {
  * @param {string} instanceId - 實例 ID
  * @returns {Object} - 卡牌實例
  */
-export function createCardInstance(cardData, instanceId) {
+function createCardInstance(cardData, instanceId) {
   return {
     ...cardData,
     instanceId: instanceId || `${cardData.id}_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
@@ -85,7 +85,7 @@ export function createCardInstance(cardData, instanceId) {
  * @param {Object} hazardCard - 險境卡
  * @returns {Object} - 戰鬥卡
  */
-export function createRewardCard(hazardCard) {
+function createRewardCard(hazardCard) {
   const reward = hazardCard.reward;
   return {
     id: `${hazardCard.id}_reward`,
@@ -108,7 +108,7 @@ export function createRewardCard(hazardCard) {
  * @param {Object} card - 戰鬥卡
  * @returns {number} - 戰鬥值
  */
-export function getCardFightingValue(card) {
+function getCardFightingValue(card) {
   if (card.isDestroyed) return 0;
   let value = card.fightingValue;
   if (card.isDoubled) value *= 2;
@@ -120,7 +120,7 @@ export function getCardFightingValue(card) {
  * @param {Array} cards - 已出的卡牌
  * @returns {number} - 總戰鬥值
  */
-export function calculateTotalFightingValue(cards) {
+function calculateTotalFightingValue(cards) {
   return cards.reduce((total, card) => total + getCardFightingValue(card), 0);
 }
 
@@ -130,7 +130,7 @@ export function calculateTotalFightingValue(cards) {
  * @param {number} count - 能力次數
  * @returns {string} - 顯示文字
  */
-export function getAbilityText(ability, count = 1) {
+function getAbilityText(ability, count = 1) {
   if (!ability) return '';
 
   const abilityMap = {

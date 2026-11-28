@@ -1,4 +1,6 @@
-{
+// 卡牌資料（JSON 格式，包成全域變數讓 index.html 雙擊就能讀）
+window.CARD_DATA = window.CARD_DATA || {};
+window.CARD_DATA.hazards = {
   "hazards": [
     {
       "id": "h001", "name": "勘查墜落點", "freeCards": 1,
@@ -151,4 +153,4 @@
       "reward": { "name": "監聽員", "fightingValue": 0, "ability": "destroy", "abilityCount": 1, "destroyCost": 1 }
     }
   ]
-}
+};

@@ -1,4 +1,6 @@
-{
+// 卡牌資料（JSON 格式，包成全域變數讓 index.html 雙擊就能讀）
+window.CARD_DATA = window.CARD_DATA || {};
+window.CARD_DATA.fighting = {
   "startingCards": [
     { "id": "f001", "name": "口糧", "fightingValue": 0, "ability": "life+1", "abilityCount": 1, "destroyCost": 1 },
     { "id": "f002", "name": "口糧", "fightingValue": 0, "ability": "life+1", "abilityCount": 1, "destroyCost": 1 },
@@ -19,4 +21,4 @@
     { "id": "f017", "name": "直覺", "fightingValue": 0, "ability": "card+2", "abilityCount": 1, "destroyCost": 1 },
     { "id": "f018", "name": "重整", "fightingValue": 0, "ability": "exchange", "abilityCount": 1, "destroyCost": 1 }
   ]
-}
+};
