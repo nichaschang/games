@@ -524,7 +524,7 @@ function renderPlayedCards(cards) {
     const card = byId.get(el.dataset.instanceId);
     const value = card ? getCardFightingValue(card) : 0;
     if (!value) return;
-    setTimeout(() => floatText(el, value > 0 ? `+${value}` : `${value}`, value > 0 ? 'power' : 'damage'), 420 + i * 110);
+    setTimeout(() => floatText(el, value > 0 ? `+${value}` : `${value}`, value > 0 ? 'power' : 'damage'), speedMs(420 + i * 110));
   });
   fxState.playedIds = new Set(cards.map(c => c.instanceId));
 

@@ -491,9 +491,12 @@
   </div>
 
     <!-- AI 代玩：浮動按鈕＋側邊面板 -->
-    <button id="ai-fab" type="button" aria-controls="ai-panel" aria-expanded="false">
-      <span class="ai-fab-dot"></span><span id="ai-fab-text">AI 代玩</span>
-    </button>
+    <div class="fab-group">
+      <button id="speed-btn" type="button" aria-label="切換遊戲速度">速度 <b id="speed-text">1×</b></button>
+      <button id="ai-fab" type="button" aria-controls="ai-panel" aria-expanded="false">
+        <span class="ai-fab-dot"></span><span id="ai-fab-text">AI 代玩</span>
+      </button>
+    </div>
     <aside id="ai-panel" class="hidden" aria-label="AI 代玩">
       <div class="ai-head">
         <h3>AI 代玩</h3>

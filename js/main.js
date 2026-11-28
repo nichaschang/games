@@ -9,6 +9,7 @@ async function main() {
   initUI();
   hydrateIcons();
   initAI();
+  initSpeedControl();
 
   // 載入卡牌資料
   showMessage('載入遊戲資料中...');
@@ -36,3 +37,17 @@ window.startGame = function (difficulty) {
 
 // 啟動應用程式
 document.addEventListener('DOMContentLoaded', main);
+
+/**
+ * 遊戲速度按鈕：1× → 2× → 3× 循環，記在瀏覽器裡
+ */
+function initSpeedControl() {
+  const btn = document.getElementById('speed-btn');
+  const text = document.getElementById('speed-text');
+  const render = speed => {
+    text.textContent = `${speed}×`;
+    btn.classList.toggle('is-fast', speed > 1);
+  };
+  render(setGameSpeed(gameSpeed));
+  btn.addEventListener('click', () => render(cycleGameSpeed()));
+}

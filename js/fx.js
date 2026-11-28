@@ -2,6 +2,27 @@
 
 const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 
+/* ---------- 遊戲速度：1×／2×／3×，所有動畫與等待都除以這個倍數 ---------- */
+const SPEED_STORAGE_KEY = 'lonesignal.speed';
+const SPEED_STEPS = [1, 2, 3];
+let gameSpeed = 1;
+try { gameSpeed = SPEED_STEPS.includes(Number(localStorage.getItem(SPEED_STORAGE_KEY))) ? Number(localStorage.getItem(SPEED_STORAGE_KEY)) : 1; } catch { /* 略過 */ }
+
+function speedMs(ms) {
+  return ms / gameSpeed;
+}
+
+function setGameSpeed(speed) {
+  gameSpeed = SPEED_STEPS.includes(speed) ? speed : 1;
+  document.documentElement.style.setProperty('--speed', gameSpeed);
+  try { localStorage.setItem(SPEED_STORAGE_KEY, String(gameSpeed)); } catch { /* 略過 */ }
+  return gameSpeed;
+}
+
+function cycleGameSpeed() {
+  return setGameSpeed(SPEED_STEPS[(SPEED_STEPS.indexOf(gameSpeed) + 1) % SPEED_STEPS.length]);
+}
+
 function reducedMotion() {
   return motionQuery.matches;
 }
@@ -37,7 +58,7 @@ function setNumber(el, to, format = String) {
   pulseClass(el, 'fx-bump');
   cancelAnimationFrame(tweens.get(el));
   const start = performance.now();
-  const duration = Math.min(500, 180 + Math.abs(target - shown) * 40);
+  const duration = speedMs(Math.min(500, 180 + Math.abs(target - shown) * 40));
   const step = now => {
     const t = Math.min(1, (now - start) / duration);
     const eased = 1 - Math.pow(1 - t, 3);
@@ -69,7 +90,7 @@ function showBanner(title, subtitle = '', type = 'info') {
   void bannerEl.offsetWidth;
   bannerEl.classList.add('show');
   clearTimeout(bannerTimer);
-  bannerTimer = setTimeout(hideBanner, 1300);
+  bannerTimer = setTimeout(hideBanner, Math.max(700, speedMs(1300)));
 }
 
 function hideBanner() {
@@ -91,7 +112,7 @@ function dealIn(elements, className = 'fx-deal') {
  * 等待一段動畫時間；減少動態時立即返回
  */
 function wait(ms) {
-  return reducedMotion() ? Promise.resolve() : new Promise(r => setTimeout(r, ms));
+  return reducedMotion() ? Promise.resolve() : new Promise(r => setTimeout(r, speedMs(ms)));
 }
 
 /**
@@ -133,7 +154,7 @@ function flyFrom(sourceEl, cards) {
       { transform: `translate(${dx}px, ${dy}px) rotate(-14deg) rotateY(180deg) scale(0.75)`, opacity: 0.4, offset: 0 },
       { transform: `translate(${dx * 0.35}px, ${dy * 0.35 - 40}px) rotate(-4deg) rotateY(90deg) scale(1.08)`, opacity: 1, offset: 0.55 },
       { transform: 'translate(0, 0) rotate(0) rotateY(0) scale(1)', opacity: 1 }
-    ], { duration: 560, delay: i * 110, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'backwards' });
+    ], { duration: speedMs(560), delay: speedMs(i * 110), easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'backwards' });
   });
 }
 
@@ -155,7 +176,7 @@ function floatText(anchorEl, text, type = 'info') {
     { transform: 'translate(-50%, -50%) scale(0.6)', opacity: 0 },
     { transform: 'translate(-50%, -80%) scale(1.25)', opacity: 1, offset: 0.2 },
     { transform: `translate(-50%, calc(-50% - ${rise}px)) scale(1)`, opacity: 0 }
-  ], { duration: 1100, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }).onfinish = () => el.remove();
+  ], { duration: speedMs(1100), easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }).onfinish = () => el.remove();
 }
 
 /**
@@ -177,7 +198,7 @@ function ghostFly(fromEl, toEl, { delay = 0 } = {}) {
     { transform: 'translate(0, 0) scale(1) rotate(0)', opacity: 1 },
     { transform: `translate(${dx * 0.2}px, ${dy * 0.2 - 30}px) scale(1.12) rotate(-6deg)`, opacity: 1, offset: 0.3 },
     { transform: `translate(${dx}px, ${dy}px) scale(0.35) rotate(12deg)`, opacity: 0.2 }
-  ], { duration: 700, delay, easing: 'cubic-bezier(0.55, 0, 0.45, 1)', fill: 'both' }).onfinish = () => ghost.remove();
+  ], { duration: speedMs(700), delay: speedMs(delay), easing: 'cubic-bezier(0.55, 0, 0.45, 1)', fill: 'both' }).onfinish = () => ghost.remove();
 }
 
 /**
@@ -185,7 +206,7 @@ function ghostFly(fromEl, toEl, { delay = 0 } = {}) {
  */
 function screenHit(strength = 1) {
   const vignette = document.querySelector('.fx-vignette') || Object.assign(document.body.appendChild(document.createElement('div')), { className: 'fx-vignette' });
-  vignette.animate([{ opacity: 0 }, { opacity: Math.min(1, 0.55 + strength * 0.1) }, { opacity: 0 }], { duration: 650, easing: 'ease-out' });
+  vignette.animate([{ opacity: 0 }, { opacity: Math.min(1, 0.55 + strength * 0.1) }, { opacity: 0 }], { duration: speedMs(650), easing: 'ease-out' });
   if (reducedMotion()) return;
   const amp = Math.min(10, 3 + strength * 1.5);
   document.getElementById('game-container')?.animate([
@@ -194,7 +215,7 @@ function screenHit(strength = 1) {
     { transform: `translate(${amp}px, ${-amp / 2}px)` },
     { transform: `translate(${-amp / 2}px, 0)` },
     { transform: 'translate(0, 0)' }
-  ], { duration: 380, easing: 'ease-out' });
+  ], { duration: speedMs(380), easing: 'ease-out' });
 }
 
 /**
@@ -215,6 +236,6 @@ function sparks(anchorEl, count = 18, colors = ['#3ddc84', '#3ad1ff', '#ffc84a']
     p.animate([
       { transform: 'translate(-50%, -50%) scale(1)', opacity: 1 },
       { transform: `translate(calc(-50% + ${Math.cos(angle) * dist}px), calc(-50% + ${Math.sin(angle) * dist + 30}px)) scale(0.2)`, opacity: 0 }
-    ], { duration: 700 + Math.random() * 400, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }).onfinish = () => p.remove();
+    ], { duration: speedMs(700 + Math.random() * 400), easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }).onfinish = () => p.remove();
   }
 }

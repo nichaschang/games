@@ -6,7 +6,7 @@ const AI_API = 'https://api.openai.com/v1';
 const AI_STORAGE_KEY = 'lonesignal.openaiKey';
 const AI_MAX_STEPS = 200;
 const AI_MAX_ERRORS = 3;
-const AI_STEP_DELAY = 900;
+const AI_STEP_DELAY = 550; // 每步之間的停頓（會再除以遊戲速度）；AI 思考時間另計
 
 const ai = {
   key: '',

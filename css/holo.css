@@ -446,10 +446,6 @@ section h2::before,
    AI 代玩：浮動按鈕＋側邊面板
    ========================================================= */
 #ai-fab {
-  position: fixed;
-  right: 18px;
-  bottom: 18px;
-  z-index: 950;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -530,8 +526,44 @@ section h2::before,
 
 /* 手機平板：浮動按鈕放在底部按鈕列上方，面板改成底部抽屜 */
 @media (max-width: 1200px) {
-  #ai-fab { bottom: calc(var(--bar-h) + 10px + env(safe-area-inset-bottom)); right: 12px; padding: 8px 12px; }
+  #ai-fab { padding: 8px 12px; }
 }
 @media (max-width: 600px) {
   #ai-panel { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 82vh; }
+}
+
+/* ---------- 遊戲速度按鈕（AI 代玩按鈕左邊） ---------- */
+/* 兩顆浮動按鈕放在同一組，AI 按鈕文字變長也不會互相重疊 */
+.fab-group {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 950;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+#speed-btn {
+  padding: 10px 14px;
+  border: 0;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #dff8ff;
+  cursor: pointer;
+  background: linear-gradient(160deg, rgba(58, 209, 255, 0.18), rgba(8, 14, 36, 0.95));
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+  box-shadow: inset 0 0 0 1px var(--holo-soft);
+  transition: filter var(--dur-fast), transform var(--dur-fast);
+}
+#speed-btn b { font-family: var(--mono); color: var(--holo); }
+#speed-btn.is-fast { box-shadow: inset 0 0 0 1px var(--yellow); }
+#speed-btn.is-fast b { color: var(--yellow); }
+#speed-btn:hover { filter: brightness(1.15); }
+#speed-btn:active { transform: scale(0.96); }
+#speed-btn:focus-visible { outline: 2px solid var(--holo); outline-offset: 3px; }
+@media (max-width: 1200px) {
+  .fab-group { right: 12px; bottom: calc(var(--bar-h) + 10px + env(safe-area-inset-bottom)); }
+  #speed-btn { padding: 8px 12px; }
 }
