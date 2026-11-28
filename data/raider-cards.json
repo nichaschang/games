@@ -1,8 +1,8 @@
 {
-  "pirates": [
+  "raiders": [
     {
       "id": "p001",
-      "name": "凶猛海盜",
+      "name": "裂爪號",
       "freeCards": 2,
       "hazardValue": 16,
       "specialAbility": null,
@@ -10,7 +10,7 @@
     },
     {
       "id": "p002",
-      "name": "狡猾海盜",
+      "name": "幻影號",
       "freeCards": 3,
       "hazardValue": 22,
       "specialAbility": null,
@@ -18,7 +18,7 @@
     },
     {
       "id": "p003",
-      "name": "老練海盜",
+      "name": "老兵號",
       "freeCards": 4,
       "hazardValue": 25,
       "specialAbility": null,
@@ -26,15 +26,15 @@
     },
     {
       "id": "p004",
-      "name": "殘暴海盜",
+      "name": "血鏽號",
       "freeCards": 2,
       "hazardValue": 20,
       "specialAbility": "agingBonus",
-      "specialAbilityText": "每張老化卡額外 +2 危險值"
+      "specialAbilityText": "每張損耗卡額外 +2 危險值"
     },
     {
       "id": "p005",
-      "name": "詭詐海盜",
+      "name": "詐影號",
       "freeCards": 5,
       "hazardValue": 30,
       "specialAbility": "extraCost",
@@ -42,7 +42,7 @@
     },
     {
       "id": "p006",
-      "name": "無情海盜",
+      "name": "鐵棘號",
       "freeCards": 3,
       "hazardValue": 18,
       "specialAbility": null,
@@ -50,7 +50,7 @@
     },
     {
       "id": "p007",
-      "name": "瘋狂海盜",
+      "name": "狂嘯號",
       "freeCards": 2,
       "hazardValue": 14,
       "specialAbility": "cardLimit",
@@ -58,7 +58,7 @@
     },
     {
       "id": "p008",
-      "name": "黑心海盜",
+      "name": "黑幕號",
       "freeCards": 4,
       "hazardValue": 28,
       "specialAbility": "noAbility",
@@ -66,7 +66,7 @@
     },
     {
       "id": "p009",
-      "name": "幽靈海盜",
+      "name": "幽燈號",
       "freeCards": 3,
       "hazardValue": 19,
       "specialAbility": null,
@@ -74,7 +74,7 @@
     },
     {
       "id": "p010",
-      "name": "海盜王",
+      "name": "掠奪旗艦",
       "freeCards": 6,
       "hazardValue": 35,
       "specialAbility": null,

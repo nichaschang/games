@@ -12,7 +12,7 @@ import {
   giveUpBattle,
   destroyCardWithPoints,
   finalizeBattle,
-  startPirateBattle,
+  startRaiderBattle,
   calculateScore
 } from './game.js';
 
@@ -60,19 +60,19 @@ function cacheElements() {
     phaseDots: document.querySelectorAll('.phase-progress .phase-dot'),
 
     // 左側面板 - 牌堆狀態
-    leftRobinsonCount: document.getElementById('left-robinson-count'),
+    left意志牌堆Count: document.getElementById('left-resolve-count'),
     leftDiscardCount: document.getElementById('left-discard-count'),
     leftHazardCount: document.getElementById('left-hazard-count'),
     leftAgingCount: document.getElementById('left-aging-count'),
 
-    // 左側面板 - 海盜進度
-    pirateSlot1: document.getElementById('pirate-slot-1'),
-    pirateSlot2: document.getElementById('pirate-slot-2'),
+    // 左側面板 - 掠奪艦進度
+    raiderSlot1: document.getElementById('raider-slot-1'),
+    raiderSlot2: document.getElementById('raider-slot-2'),
 
-    // 海盜區
-    pirateCards: document.getElementById('pirate-cards'),
-    pirate1: document.getElementById('pirate-1'),
-    pirate2: document.getElementById('pirate-2'),
+    // 掠奪艦區
+    raiderCards: document.getElementById('raider-cards'),
+    raider1: document.getElementById('raider-1'),
+    raider2: document.getElementById('raider-2'),
 
     // 危險區
     hazardDeck: document.getElementById('hazard-deck'),
@@ -88,9 +88,9 @@ function cacheElements() {
     // 戰鬥區
     playedCards: document.getElementById('played-cards'),
 
-    // Robinson 區
-    robinsonDeck: document.getElementById('robinson-deck'),
-    robinsonCount: document.getElementById('robinson-count'),
+    // 意志牌堆 區
+    resolveDeck: document.getElementById('resolve-deck'),
+    resolveCount: document.getElementById('resolve-count'),
     discardCount: document.getElementById('discard-count'),
 
     // 按鈕
@@ -134,7 +134,7 @@ function cacheElements() {
     discardViewCards: document.getElementById('discard-view-cards'),
     discardEmptyMsg: document.getElementById('discard-empty-msg'),
     modalDiscardClose: document.getElementById('modal-discard-close'),
-    robinsonDiscardDeck: document.getElementById('robinson-discard')
+    resolveDiscardDeck: document.getElementById('resolve-discard')
   };
 }
 
@@ -149,7 +149,7 @@ function bindEvents() {
   elements.btnGiveUp.addEventListener('click', handleGiveUp);
 
   // 額外付費抽卡
-  elements.robinsonDeck.addEventListener('click', () => {
+  elements.resolveDeck.addEventListener('click', () => {
     if (gameState.currentBattle?.selectedHazard && !elements.btnDrawCard.classList.contains('hidden')) {
       handleDrawFightingCard(false);
     }
@@ -180,7 +180,7 @@ function bindEvents() {
   });
 
   // 查看棄牌堆
-  elements.robinsonDiscardDeck.addEventListener('click', showDiscardPile);
+  elements.resolveDiscardDeck.addEventListener('click', showDiscardPile);
   elements.modalDiscardClose.addEventListener('click', () => hideModal('discardView'));
 
   // 側邊欄區塊折疊
@@ -208,7 +208,7 @@ export function updateUI() {
   updateStatusBar(summary);
   updateLeftPanel(summary);
   updateDecks(summary);
-  updatePirates(summary);
+  updateRaiders(summary);
   updateBattleArea(summary);
   updateButtons(summary);
 }
@@ -224,7 +224,7 @@ function updateStatusBar(summary) {
     green: '綠色',
     yellow: '黃色',
     red: '紅色',
-    pirate: '海盜'
+    raider: '掠奪艦'
   };
 
   elements.phaseDisplay.textContent = phaseNames[summary.phase];
@@ -255,15 +255,15 @@ function updateLeftPanel(summary) {
 
   // 更新階段進度
   if (elements.phaseBlock) {
-    elements.phaseBlock.classList.remove('yellow-phase', 'red-phase', 'pirate-phase');
+    elements.phaseBlock.classList.remove('yellow-phase', 'red-phase', 'raider-phase');
     if (summary.phase === 'yellow') elements.phaseBlock.classList.add('yellow-phase');
     if (summary.phase === 'red') elements.phaseBlock.classList.add('red-phase');
-    if (summary.phase === 'pirate') elements.phaseBlock.classList.add('pirate-phase');
+    if (summary.phase === 'raider') elements.phaseBlock.classList.add('raider-phase');
   }
 
   // 更新階段指示器
   if (elements.phaseDots && elements.phaseDots.length) {
-    const phaseOrder = ['green', 'yellow', 'red', 'pirate'];
+    const phaseOrder = ['green', 'yellow', 'red', 'raider'];
     const currentIndex = phaseOrder.indexOf(summary.phase);
 
     elements.phaseDots.forEach((dot, index) => {
@@ -272,11 +272,11 @@ function updateLeftPanel(summary) {
   }
 
   // 更新牌堆計數
-  if (elements.leftRobinsonCount) {
-    elements.leftRobinsonCount.textContent = summary.robinsonDeckCount;
+  if (elements.left意志牌堆Count) {
+    elements.left意志牌堆Count.textContent = summary.resolveDeckCount;
   }
   if (elements.leftDiscardCount) {
-    elements.leftDiscardCount.textContent = summary.robinsonDiscardCount;
+    elements.leftDiscardCount.textContent = summary.resolveDiscardCount;
   }
   if (elements.leftHazardCount) {
     elements.leftHazardCount.textContent = summary.hazardDeckCount;
@@ -285,26 +285,26 @@ function updateLeftPanel(summary) {
     elements.leftAgingCount.textContent = summary.agingDeckCount || 0;
   }
 
-  // 更新海盜進度
-  updatePirateProgress(summary);
+  // 更新掠奪艦進度
+  updateRaiderProgress(summary);
 }
 
 /**
- * 更新海盜進度顯示
+ * 更新掠奪艦進度顯示
  */
-function updatePirateProgress(summary) {
-  summary.pirates.forEach((pirate, index) => {
-    const slot = index === 0 ? elements.pirateSlot1 : elements.pirateSlot2;
+function updateRaiderProgress(summary) {
+  summary.raiders.forEach((raider, index) => {
+    const slot = index === 0 ? elements.raiderSlot1 : elements.raiderSlot2;
     if (!slot) return;
 
-    const stateEl = slot.querySelector('.pirate-state');
+    const stateEl = slot.querySelector('.raider-state');
 
-    if (pirate.defeated) {
+    if (raider.defeated) {
       slot.classList.add('defeated');
       if (stateEl) stateEl.textContent = '已擊敗';
     } else {
       slot.classList.remove('defeated');
-      if (stateEl) stateEl.textContent = summary.phase === 'pirate' ? '可挑戰' : '未挑戰';
+      if (stateEl) stateEl.textContent = summary.phase === 'raider' ? '可挑戰' : '未挑戰';
     }
   });
 }
@@ -314,20 +314,20 @@ function updatePirateProgress(summary) {
  */
 function updateDecks(summary) {
   elements.hazardCount.textContent = summary.hazardDeckCount;
-  elements.robinsonCount.textContent = summary.robinsonDeckCount;
-  elements.discardCount.textContent = summary.robinsonDiscardCount;
+  elements.resolveCount.textContent = summary.resolveDeckCount;
+  elements.discardCount.textContent = summary.resolveDiscardCount;
 }
 
 /**
- * 更新海盜顯示
+ * 更新掠奪艦顯示
  */
-function updatePirates(summary) {
-  summary.pirates.forEach((pirate, index) => {
-    const pirateEl = index === 0 ? elements.pirate1 : elements.pirate2;
-    pirateEl.innerHTML = renderPirateCard(pirate);
+function updateRaiders(summary) {
+  summary.raiders.forEach((raider, index) => {
+    const raiderEl = index === 0 ? elements.raider1 : elements.raider2;
+    raiderEl.innerHTML = renderRaiderCard(raider);
 
-    if (pirate.defeated) {
-      pirateEl.classList.add('defeated');
+    if (raider.defeated) {
+      raiderEl.classList.add('defeated');
     }
   });
 }
@@ -338,13 +338,13 @@ function updatePirates(summary) {
 function updateBattleArea(summary) {
   const battle = summary.currentBattle;
 
-  // 顯示危險卡選擇
+  // 顯示險境卡選擇
   if (battle?.hazardChoices) {
     elements.hazardChoices.classList.remove('hidden');
     elements.currentHazard.classList.add('hidden');
     renderHazardChoices(battle.hazardChoices);
   }
-  // 顯示當前危險卡
+  // 顯示當前險境卡
   else if (battle?.selectedHazard) {
     elements.hazardChoices.classList.add('hidden');
     elements.currentHazard.classList.remove('hidden');
@@ -361,7 +361,7 @@ function updateBattleArea(summary) {
 }
 
 /**
- * 渲染危險卡選擇
+ * 渲染險境卡選擇
  */
 function renderHazardChoices(choices) {
   elements.hazardChoiceCards.innerHTML = choices.map((hazard, index) =>
@@ -380,20 +380,20 @@ function renderHazardChoices(choices) {
 }
 
 /**
- * 渲染當前危險卡
+ * 渲染當前險境卡
  */
 function renderCurrentHazard(battle, phase) {
   const hazard = battle.selectedHazard;
-  const isPirate = phase === 'pirate';
+  const isRaider = phase === 'raider';
 
-  if (isPirate) {
-    elements.activeHazard.innerHTML = renderPirateCardContent(hazard);
+  if (isRaider) {
+    elements.activeHazard.innerHTML = renderRaiderCardContent(hazard);
     elements.activeHazard.classList.remove('hazard-card');
-    elements.activeHazard.classList.add('pirate-card');
+    elements.activeHazard.classList.add('raider-card');
   } else {
     elements.activeHazard.innerHTML = renderHazardCardContent(hazard, phase);
     elements.activeHazard.classList.add('hazard-card');
-    elements.activeHazard.classList.remove('pirate-card');
+    elements.activeHazard.classList.remove('raider-card');
   }
 
   // 更新戰鬥資訊
@@ -406,7 +406,7 @@ function renderCurrentHazard(battle, phase) {
 }
 
 /**
- * 渲染危險卡內容
+ * 渲染險境卡內容
  */
 function renderHazardCardContent(hazard, activePhase = null) {
   const reward = hazard.reward;
@@ -431,29 +431,29 @@ function renderHazardCardContent(hazard, activePhase = null) {
 }
 
 /**
- * 渲染海盜卡
+ * 渲染掠奪艦卡
  */
-function renderPirateCard(pirate) {
+function renderRaiderCard(raider) {
   return `
     <div class="card-inner">
       <div class="card-face card-front">
-        <div class="pirate-name">${pirate.name}</div>
-        <div class="pirate-value">${pirate.hazardValue}</div>
-        <div class="pirate-free">免費: ${pirate.freeCards}</div>
-        ${pirate.specialAbilityText ? `<div class="pirate-ability">${pirate.specialAbilityText}</div>` : ''}
+        <div class="raider-name">${raider.name}</div>
+        <div class="raider-value">${raider.hazardValue}</div>
+        <div class="raider-free">免費: ${raider.freeCards}</div>
+        ${raider.specialAbilityText ? `<div class="raider-ability">${raider.specialAbilityText}</div>` : ''}
       </div>
     </div>
   `;
 }
 
-function renderPirateCardContent(pirate) {
+function renderRaiderCardContent(raider) {
   return `
     <div class="card-inner">
       <div class="card-face card-front">
-        <div class="pirate-name">${pirate.name}</div>
-        <div class="pirate-value">${pirate.hazardValue}</div>
-        <div class="pirate-free">免費: ${pirate.freeCards}</div>
-        ${pirate.specialAbilityText ? `<div class="pirate-ability">${pirate.specialAbilityText}</div>` : ''}
+        <div class="raider-name">${raider.name}</div>
+        <div class="raider-value">${raider.hazardValue}</div>
+        <div class="raider-free">免費: ${raider.freeCards}</div>
+        ${raider.specialAbilityText ? `<div class="raider-ability">${raider.specialAbilityText}</div>` : ''}
       </div>
     </div>
   `;
@@ -508,8 +508,8 @@ function updateButtons(summary) {
   const inBattle = battle?.selectedHazard != null;
   const choosingHazard = battle?.hazardChoices != null;
 
-  // 抽危險卡按鈕
-  elements.btnDrawHazard.classList.toggle('hidden', inBattle || choosingHazard || summary.phase === 'pirate');
+  // 抽險境卡按鈕
+  elements.btnDrawHazard.classList.toggle('hidden', inBattle || choosingHazard || summary.phase === 'raider');
 
   // 抽戰鬥卡按鈕
   const canDrawFree = inBattle && battle.freeCardsUsed < battle.freeCardsTotal && !battle.isStopTriggered;
@@ -523,30 +523,30 @@ function updateButtons(summary) {
   elements.btnEndBattle.classList.toggle('hidden', !inBattle);
 
   // 放棄戰鬥按鈕
-  elements.btnGiveUp.classList.toggle('hidden', !inBattle || summary.phase === 'pirate');
+  elements.btnGiveUp.classList.toggle('hidden', !inBattle || summary.phase === 'raider');
 
-  // 海盜戰鬥模式
-  if (summary.phase === 'pirate' && !inBattle && !summary.gameOver) {
-    showPirateSelection(summary.pirates);
+  // 掠奪艦戰鬥模式
+  if (summary.phase === 'raider' && !inBattle && !summary.gameOver) {
+    showRaiderSelection(summary.raiders);
   }
 }
 
 /**
- * 顯示海盜選擇
+ * 顯示掠奪艦選擇
  */
-function showPirateSelection(pirates) {
+function showRaiderSelection(raiders) {
   elements.btnDrawHazard.classList.add('hidden');
 
-  // 更新海盜卡為可點擊
-  pirates.forEach((pirate, index) => {
-    if (!pirate.defeated) {
-      const pirateEl = index === 0 ? elements.pirate1 : elements.pirate2;
-      pirateEl.style.cursor = 'pointer';
-      pirateEl.onclick = () => handleStartPirateBattle(index);
+  // 更新掠奪艦卡為可點擊
+  raiders.forEach((raider, index) => {
+    if (!raider.defeated) {
+      const raiderEl = index === 0 ? elements.raider1 : elements.raider2;
+      raiderEl.style.cursor = 'pointer';
+      raiderEl.onclick = () => handleStartRaiderBattle(index);
     }
   });
 
-  showMessage('選擇要對抗的海盜');
+  showMessage('選擇要對抗的掠奪艦');
 }
 
 /**
@@ -577,15 +577,15 @@ function hideModal(type) {
 // === 事件處理器 ===
 
 /**
- * 處理抽危險卡
+ * 處理抽險境卡
  */
 function handleDrawHazard() {
   const previousPhase = gameState.phase;
   const result = drawHazardChoices();
 
   if (result === null) {
-    // 進入海盜階段
-    addLog('危險卡用盡，進入海盜階段！', LogType.PHASE);
+    // 進入掠奪艦階段
+    addLog('險境卡用盡，進入掠奪艦階段！', LogType.PHASE);
     updateUI();
     return;
   }
@@ -597,16 +597,16 @@ function handleDrawHazard() {
   }
 
   uiState.battleCount++;
-  addLog(`【第 ${uiState.battleCount} 場戰鬥】抽取危險卡選擇`, LogType.BATTLE);
+  addLog(`【第 ${uiState.battleCount} 場戰鬥】抽取險境卡選擇`, LogType.BATTLE);
   addLog(`選項 1: ${result.choices[0].name}`, LogType.INFO);
   addLog(`選項 2: ${result.choices[1].name}`, LogType.INFO);
 
   updateUI();
-  showMessage('選擇一張危險卡面對');
+  showMessage('選擇一張險境卡面對');
 }
 
 /**
- * 處理選擇危險卡
+ * 處理選擇險境卡
  */
 function handleSelectHazard(index) {
   const battle = gameState.currentBattle;
@@ -639,7 +639,7 @@ function handleDrawFightingCard(isFree) {
   if (result.reshuffleInfo) {
     addLog('--- 牌堆用盡，觸發重洗 ---', LogType.DANGER);
     if (result.reshuffleInfo.agingCardAdded) {
-      addLog(`加入老化卡「${result.reshuffleInfo.agingCardAdded.name}」`, LogType.WARNING);
+      addLog(`加入損耗卡「${result.reshuffleInfo.agingCardAdded.name}」`, LogType.WARNING);
     }
     addLog(`棄牌堆 ${result.reshuffleInfo.cardCount} 張卡洗入牌堆`, LogType.INFO);
   }
@@ -793,7 +793,7 @@ function handleAbilityTarget(targetId) {
   if (result.reshuffleInfo) {
     addLog('--- 牌堆用盡，觸發重洗 ---', LogType.DANGER);
     if (result.reshuffleInfo.agingCardAdded) {
-      addLog(`加入老化卡「${result.reshuffleInfo.agingCardAdded.name}」`, LogType.WARNING);
+      addLog(`加入損耗卡「${result.reshuffleInfo.agingCardAdded.name}」`, LogType.WARNING);
     }
     addLog(`棄牌堆 ${result.reshuffleInfo.cardCount} 張卡洗入牌堆`, LogType.INFO);
   }
@@ -838,8 +838,8 @@ function handleVictory(result) {
   }
 
   if (result.lifeLost > 0) {
-    message += `（老化卡扣除 ${result.lifeLost} 生命）`;
-    addLog(`老化卡效果：扣除 ${result.lifeLost} 生命`, LogType.WARNING);
+    message += `（損耗卡扣除 ${result.lifeLost} 生命）`;
+    addLog(`損耗卡效果：扣除 ${result.lifeLost} 生命`, LogType.WARNING);
   }
 
   finalizeBattle(0); // 勝利時不額外扣生命
@@ -859,7 +859,7 @@ function handleDefeat(result) {
   uiState.destroyPoints = result.destroyPoints;
 
   addLog(`戰鬥失敗！戰鬥值 ${gameState.currentBattle?.currentFightingValue || 0} vs 危險值 ${gameState.currentBattle?.requiredValue || 0}`, LogType.DANGER);
-  addLog(`損失 ${result.lifeLost} 點生命（差距 ${result.difference}，老化 ${result.agingPenalty}）`, LogType.DANGER);
+  addLog(`損失 ${result.lifeLost} 點生命（差距 ${result.difference}，損耗 ${result.agingPenalty}）`, LogType.DANGER);
 
   if (result.canDestroy && result.destroyPoints > 0) {
     addLog(`可用 ${result.destroyPoints} 點銷毀卡牌`, LogType.INFO);
@@ -971,32 +971,32 @@ function handleGiveUp() {
 }
 
 /**
- * 處理開始海盜戰鬥
+ * 處理開始掠奪艦戰鬥
  */
-function handleStartPirateBattle(pirateIndex) {
-  const pirate = startPirateBattle(pirateIndex);
+function handleStartRaiderBattle(raiderIndex) {
+  const raider = startRaiderBattle(raiderIndex);
 
-  if (!pirate) {
-    showMessage('這位海盜已被擊敗');
+  if (!raider) {
+    showMessage('這位掠奪艦已被擊敗');
     return;
   }
 
-  // 禁用海盜點擊
-  elements.pirate1.onclick = null;
-  elements.pirate2.onclick = null;
-  elements.pirate1.style.cursor = '';
-  elements.pirate2.style.cursor = '';
+  // 禁用掠奪艦點擊
+  elements.raider1.onclick = null;
+  elements.raider2.onclick = null;
+  elements.raider1.style.cursor = '';
+  elements.raider2.style.cursor = '';
 
   uiState.battleCount++;
-  addLog(`【海盜戰鬥 ${gameState.piratesDefeated + 1}/2】`, LogType.PHASE);
-  addLog(`對抗「${pirate.name}」`, LogType.BATTLE);
-  addLog(`危險值: ${pirate.hazardValue}，免費抽卡: ${pirate.freeCards}`, LogType.INFO);
-  if (pirate.specialAbilityText) {
-    addLog(`特殊能力: ${pirate.specialAbilityText}`, LogType.WARNING);
+  addLog(`【掠奪艦戰鬥 ${gameState.raidersDefeated + 1}/2】`, LogType.PHASE);
+  addLog(`對抗「${raider.name}」`, LogType.BATTLE);
+  addLog(`危險值: ${raider.hazardValue}，免費抽卡: ${raider.freeCards}`, LogType.INFO);
+  if (raider.specialAbilityText) {
+    addLog(`特殊能力: ${raider.specialAbilityText}`, LogType.WARNING);
   }
 
   updateUI();
-  showMessage(`開始對抗「${pirate.name}」！危險值: ${pirate.hazardValue}`);
+  showMessage(`開始對抗「${raider.name}」！危險值: ${raider.hazardValue}`);
 }
 
 /**
@@ -1007,26 +1007,26 @@ function showGameOver() {
 
   if (gameState.victory) {
     addLog('=== 遊戲勝利！ ===', LogType.SUCCESS);
-    addLog('Robinson 成功擊敗海盜，逃離了島嶼！', LogType.SUCCESS);
+    addLog('擊退掠奪艦，求救信標成功升空！', LogType.SUCCESS);
   } else {
     addLog('=== 遊戲結束 ===', LogType.DANGER);
-    addLog('Robinson 未能存活...', LogType.DANGER);
+    addLog('探勘員沒能撐到救援…', LogType.DANGER);
   }
   addLog(`最終分數: ${score.score}`, LogType.PHASE);
   addLog(`剩餘生命: ${gameState.life}`, LogType.INFO);
 
   elements.gameOverTitle.textContent = gameState.victory ? '勝利！' : '失敗...';
   elements.gameOverMessage.textContent = gameState.victory
-    ? 'Robinson 成功擊敗海盜，逃離了島嶼！'
-    : 'Robinson 未能存活...';
+    ? '擊退掠奪艦，求救信標成功升空！'
+    : '探勘員沒能撐到救援…';
 
   elements.gameOverScore.innerHTML = `
     <h4>最終分數: ${score.score}</h4>
     <ul style="list-style: none; text-align: left; margin-top: 10px;">
       <li>生命值: ${score.breakdown.life} 分</li>
-      <li>海盜: ${score.breakdown.pirates} 分</li>
-      <li>危險卡: ${score.breakdown.hazards} 分</li>
-      <li>老化卡: ${score.breakdown.aging} 分</li>
+      <li>掠奪艦: ${score.breakdown.raiders} 分</li>
+      <li>險境卡: ${score.breakdown.hazards} 分</li>
+      <li>損耗卡: ${score.breakdown.aging} 分</li>
       <li>戰鬥值: ${score.breakdown.fighting} 分</li>
     </ul>
   `;
@@ -1045,7 +1045,7 @@ export function showDifficultySelection() {
  * 顯示棄牌堆內容
  */
 function showDiscardPile() {
-  const discardPile = gameState.robinsonDiscard;
+  const discardPile = gameState.resolveDiscard;
   const count = discardPile.length;
 
   elements.discardViewCount.textContent = count;

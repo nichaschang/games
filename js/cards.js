@@ -73,7 +73,7 @@ export function createCardInstance(cardData, instanceId) {
   return {
     ...cardData,
     instanceId: instanceId || `${cardData.id}_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
-    isAging: cardData.isVeryStupid !== undefined,
+    isAging: cardData.isSevere !== undefined,
     isDestroyed: false,
     abilityUsed: false,
     isDoubled: false
@@ -81,8 +81,8 @@ export function createCardInstance(cardData, instanceId) {
 }
 
 /**
- * 從危險卡創建戰鬥卡獎勵
- * @param {Object} hazardCard - 危險卡
+ * 從險境卡創建戰鬥卡獎勵
+ * @param {Object} hazardCard - 險境卡
  * @returns {Object} - 戰鬥卡
  */
 export function createRewardCard(hazardCard) {

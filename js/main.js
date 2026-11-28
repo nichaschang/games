@@ -31,7 +31,7 @@ window.startGame = function (difficulty) {
   initGame(difficulty);
   initLog(difficulty);
   updateUI();
-  showMessage('點擊「抽危險卡」開始遊戲');
+  showMessage('點擊「抽險境卡」開始遊戲');
 };
 
 // 啟動應用程式

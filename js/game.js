@@ -19,16 +19,16 @@ export const gameState = {
   maxLife: 22,
   difficultyLevel: 1,
 
-  robinsonDeck: [],
-  robinsonDiscard: [],
+  resolveDeck: [],
+  resolveDiscard: [],
   hazardDeck: [],
   hazardDiscard: [],
   agingDeck: [],
-  pirates: [],
+  raiders: [],
   destroyedCards: [],
 
   currentBattle: null,
-  piratesDefeated: 0,
+  raidersDefeated: 0,
   gameOver: false,
   victory: false,
 
@@ -37,7 +37,7 @@ export const gameState = {
     fighting: null,
     hazards: null,
     aging: null,
-    pirates: null
+    raiders: null
   }
 };
 
@@ -46,14 +46,14 @@ export const gameState = {
  */
 export async function loadCardData() {
   try {
-    const [fighting, hazards, aging, pirates] = await Promise.all([
+    const [fighting, hazards, aging, raiders] = await Promise.all([
       fetch('./data/fighting-cards.json').then(r => r.json()),
       fetch('./data/hazard-cards.json').then(r => r.json()),
       fetch('./data/aging-cards.json').then(r => r.json()),
-      fetch('./data/pirate-cards.json').then(r => r.json())
+      fetch('./data/raider-cards.json').then(r => r.json())
     ]);
 
-    gameState.cardData = { fighting, hazards, aging, pirates };
+    gameState.cardData = { fighting, hazards, aging, raiders };
     return true;
   } catch (error) {
     console.error('載入卡牌資料失敗:', error);
@@ -72,58 +72,58 @@ export function initGame(difficulty = 1) {
   gameState.maxLife = 22;
   gameState.gameOver = false;
   gameState.victory = false;
-  gameState.piratesDefeated = 0;
+  gameState.raidersDefeated = 0;
   gameState.currentBattle = null;
   gameState.destroyedCards = [];
 
-  // 準備 Robinson 戰鬥卡堆
+  // 準備 意志牌堆
   const startingCards = gameState.cardData.fighting.startingCards.map(
     (card, index) => createCardInstance(card, `start_${index}`)
   );
-  gameState.robinsonDeck = shuffle(startingCards);
-  gameState.robinsonDiscard = [];
+  gameState.resolveDeck = shuffle(startingCards);
+  gameState.resolveDiscard = [];
 
-  // 準備危險卡堆
+  // 準備險境卡堆
   const hazards = gameState.cardData.hazards.hazards.map(
     (card, index) => ({ ...card, instanceId: `hazard_${index}` })
   );
   gameState.hazardDeck = shuffle(hazards);
   gameState.hazardDiscard = [];
 
-  // 準備老化卡堆
+  // 準備損耗卡堆
   let agingCards = gameState.cardData.aging.agingCards;
   if (difficulty === 1) {
-    // 第一級難度移除「非常愚蠢」卡
-    agingCards = agingCards.filter(card => !card.isVeryStupid);
+    // 第一級難度移除重度損耗卡
+    agingCards = agingCards.filter(card => !card.isSevere);
   }
 
-  // 老化卡分成兩堆：普通和非常愚蠢
-  const normalAging = shuffle(agingCards.filter(c => !c.isVeryStupid));
-  const veryStupid = shuffle(agingCards.filter(c => c.isVeryStupid));
+  // 損耗卡分成兩堆：普通和重度
+  const normalAging = shuffle(agingCards.filter(c => !c.isSevere));
+  const severe = shuffle(agingCards.filter(c => c.isSevere));
 
   // 較難的放下面
-  gameState.agingDeck = [...normalAging, ...veryStupid].map(
+  gameState.agingDeck = [...normalAging, ...severe].map(
     (card, index) => createCardInstance(card, `aging_${index}`)
   );
 
-  // 隨機選擇兩張海盜
-  const allPirates = shuffle([...gameState.cardData.pirates.pirates]);
-  gameState.pirates = [allPirates[0], allPirates[1]].map((p, i) => ({
+  // 隨機選擇兩張掠奪艦
+  const allRaiders = shuffle([...gameState.cardData.raiders.raiders]);
+  gameState.raiders = [allRaiders[0], allRaiders[1]].map((p, i) => ({
     ...p,
-    instanceId: `pirate_${i}`,
+    instanceId: `raider_${i}`,
     defeated: false
   }));
 }
 
 /**
- * 抽取危險卡選擇
- * @returns {Object} - 包含兩張危險卡的選擇
+ * 抽取險境卡選擇
+ * @returns {Object} - 包含兩張險境卡的選擇
  */
 export function drawHazardChoices() {
   // 檢查是否需要進入下一階段
   if (gameState.hazardDeck.length < 2) {
     if (!advancePhase()) {
-      return null; // 進入海盜戰鬥或遊戲結束
+      return null; // 進入掠奪艦戰鬥或遊戲結束
     }
   }
 
@@ -145,8 +145,8 @@ export function drawHazardChoices() {
 }
 
 /**
- * 選擇危險卡
- * @param {number} index - 選擇的危險卡索引 (0 或 1)
+ * 選擇險境卡
+ * @param {number} index - 選擇的險境卡索引 (0 或 1)
  */
 export function selectHazard(index) {
   if (!gameState.currentBattle || !gameState.currentBattle.hazardChoices) {
@@ -193,7 +193,7 @@ export function drawFightingCard(isFree = false) {
 
   // 非免費抽卡需要支付生命
   if (!isFree) {
-    // 計算額外抽卡費用（某些海盜會增加費用）
+    // 計算額外抽卡費用（某些掠奪艦會增加費用）
     const extraCost = getCurrentExtraDrawCost();
     if (gameState.life < extraCost) {
       return { error: 'no_life', message: '生命值不足' };
@@ -203,12 +203,12 @@ export function drawFightingCard(isFree = false) {
 
   // 檢查牌堆是否需要重洗
   let reshuffleInfo = null;
-  if (gameState.robinsonDeck.length === 0) {
-    reshuffleInfo = reshuffleRobinsonDeck();
+  if (gameState.resolveDeck.length === 0) {
+    reshuffleInfo = reshuffle意志牌堆Deck();
   }
 
   // 抽卡
-  const card = drawCard(gameState.robinsonDeck);
+  const card = drawCard(gameState.resolveDeck);
   if (!card) {
     return { error: 'no_cards', message: '沒有卡可抽' };
   }
@@ -235,10 +235,10 @@ export function drawFightingCard(isFree = false) {
  * 獲取當前額外抽卡費用
  */
 function getCurrentExtraDrawCost() {
-  // 檢查是否在海盜戰鬥且海盜有 extraCost 能力
-  if (gameState.phase === 'pirate' && gameState.currentBattle) {
-    const pirate = gameState.currentBattle.selectedHazard;
-    if (pirate && pirate.specialAbility === 'extraCost') {
+  // 檢查是否在掠奪艦戰鬥且掠奪艦有 extraCost 能力
+  if (gameState.phase === 'raider' && gameState.currentBattle) {
+    const raider = gameState.currentBattle.selectedHazard;
+    if (raider && raider.specialAbility === 'extraCost') {
       return 2;
     }
   }
@@ -246,22 +246,22 @@ function getCurrentExtraDrawCost() {
 }
 
 /**
- * 重洗 Robinson 牌堆（加入老化卡）
+ * 重洗 意志牌堆（加入損耗卡）
  * @returns {Object} - 重洗資訊
  */
-function reshuffleRobinsonDeck() {
+function reshuffle意志牌堆Deck() {
   let agingCardAdded = null;
 
-  // 抽一張老化卡
+  // 抽一張損耗卡
   if (gameState.agingDeck.length > 0) {
     agingCardAdded = drawCard(gameState.agingDeck);
-    discardCards(gameState.robinsonDiscard, agingCardAdded);
+    discardCards(gameState.resolveDiscard, agingCardAdded);
   }
 
-  const cardCount = gameState.robinsonDiscard.length;
+  const cardCount = gameState.resolveDiscard.length;
 
   // 重洗棄牌堆
-  gameState.robinsonDeck = reshuffleDiscard(gameState.robinsonDeck, gameState.robinsonDiscard);
+  gameState.resolveDeck = reshuffleDiscard(gameState.resolveDeck, gameState.resolveDiscard);
 
   return { reshuffled: true, agingCardAdded, cardCount };
 }
@@ -300,8 +300,8 @@ function updateBattleValue() {
     }
   }
 
-  // 海盜特殊能力：每張老化卡 +2 危險值
-  if (gameState.phase === 'pirate' && battle.selectedHazard?.specialAbility === 'agingBonus') {
+  // 掠奪艦特殊能力：每張損耗卡 +2 危險值
+  if (gameState.phase === 'raider' && battle.selectedHazard?.specialAbility === 'agingBonus') {
     const agingCount = battle.playedCards.filter(c => c.isAging && !c.isDestroyed).length;
     battle.requiredValue = battle.selectedHazard.hazardValue + (agingCount * 2);
   }
@@ -325,9 +325,9 @@ export function useAbility(cardInstanceId, targetInstanceId = null) {
   if (card.abilityUsed) return { error: true, message: '能力已使用過' };
   if (!card.ability) return { error: true, message: '此卡沒有能力' };
 
-  // 檢查海盜 noAbility 特殊能力
-  if (gameState.phase === 'pirate' && battle.selectedHazard?.specialAbility === 'noAbility') {
-    return { error: true, message: '海盜能力：所有卡牌能力無效' };
+  // 檢查掠奪艦 noAbility 特殊能力
+  if (gameState.phase === 'raider' && battle.selectedHazard?.specialAbility === 'noAbility') {
+    return { error: true, message: '掠奪艦能力：所有卡牌能力無效' };
   }
 
   const ability = card.ability;
@@ -397,7 +397,7 @@ export function useAbility(cardInstanceId, targetInstanceId = null) {
     }
 
     case 'step-1': {
-      if (gameState.phase === 'green' || gameState.phase === 'pirate') {
+      if (gameState.phase === 'green' || gameState.phase === 'raider') {
         return { error: true, message: '此階段無法使用階段 -1' };
       }
       const currentPhase = gameState.phase;
@@ -418,14 +418,14 @@ export function useAbility(cardInstanceId, targetInstanceId = null) {
       // 將目標卡放入棄牌堆
       const targetIndex = battle.playedCards.indexOf(target);
       battle.playedCards.splice(targetIndex, 1);
-      discardCards(gameState.robinsonDiscard, target);
+      discardCards(gameState.resolveDiscard, target);
 
       // 抽一張新卡
       let exchangeReshuffleInfo = null;
-      if (gameState.robinsonDeck.length === 0) {
-        exchangeReshuffleInfo = reshuffleRobinsonDeck();
+      if (gameState.resolveDeck.length === 0) {
+        exchangeReshuffleInfo = reshuffle意志牌堆Deck();
       }
-      const newCard = drawCard(gameState.robinsonDeck);
+      const newCard = drawCard(gameState.resolveDeck);
       if (newCard) {
         battle.playedCards.push(newCard);
         result.message = `交換了「${target.name}」，抽到「${newCard.name}」`;
@@ -466,7 +466,7 @@ export function endBattle() {
     return { error: true, message: '沒有進行中的戰鬥' };
   }
 
-  // 計算老化卡的生命懲罰
+  // 計算損耗卡的生命懲罰
   let agingPenalty = 0;
   for (const card of battle.playedCards) {
     if (card.isAging && !card.isDestroyed) {
@@ -489,24 +489,24 @@ export function endBattle() {
   };
 
   if (isVictory) {
-    // 勝利：獲得危險卡作為戰鬥卡
-    if (gameState.phase !== 'pirate') {
+    // 勝利：獲得險境卡作為戰鬥卡
+    if (gameState.phase !== 'raider') {
       const rewardCard = createRewardCard(battle.selectedHazard);
-      discardCards(gameState.robinsonDiscard, rewardCard);
+      discardCards(gameState.resolveDiscard, rewardCard);
       result.rewardCard = rewardCard;
     } else {
-      // 海盜戰鬥勝利
-      const pirate = gameState.pirates.find(p => p.instanceId === battle.selectedHazard.instanceId);
-      if (pirate) pirate.defeated = true;
-      gameState.piratesDefeated++;
+      // 掠奪艦戰鬥勝利
+      const raider = gameState.raiders.find(p => p.instanceId === battle.selectedHazard.instanceId);
+      if (raider) raider.defeated = true;
+      gameState.raidersDefeated++;
 
-      if (gameState.piratesDefeated >= 2) {
+      if (gameState.raidersDefeated >= 2) {
         gameState.victory = true;
         gameState.gameOver = true;
       }
     }
 
-    // 扣除老化卡懲罰
+    // 扣除損耗卡懲罰
     gameState.life -= agingPenalty;
     result.lifeLost = agingPenalty;
   } else {
@@ -536,9 +536,9 @@ export function giveUpBattle() {
     return { error: true, message: '沒有進行中的戰鬥' };
   }
 
-  // 海盜戰鬥不能放棄
-  if (gameState.phase === 'pirate') {
-    return { error: true, message: '海盜戰鬥不能放棄' };
+  // 掠奪艦戰鬥不能放棄
+  if (gameState.phase === 'raider') {
+    return { error: true, message: '掠奪艦戰鬥不能放棄' };
   }
 
   return endBattle();
@@ -587,7 +587,7 @@ export function finalizeBattle(finalLifeLost) {
       // 重置卡牌狀態
       card.abilityUsed = false;
       card.isDoubled = false;
-      discardCards(gameState.robinsonDiscard, card);
+      discardCards(gameState.resolveDiscard, card);
     }
   }
 
@@ -606,7 +606,7 @@ export function finalizeBattle(finalLifeLost) {
  * @returns {boolean} - 是否成功進入下一階段
  */
 function advancePhase() {
-  // 將棄牌堆洗入危險牌堆
+  // 將棄牌堆洗入險境牌堆
   gameState.hazardDeck = shuffle([...gameState.hazardDiscard]);
   gameState.hazardDiscard = [];
 
@@ -618,8 +618,8 @@ function advancePhase() {
       gameState.phase = 'red';
       return true;
     case 'red':
-      // 進入海盜階段
-      gameState.phase = 'pirate';
+      // 進入掠奪艦階段
+      gameState.phase = 'raider';
       return false; // 返回 false 表示需要特殊處理
     default:
       return false;
@@ -627,29 +627,29 @@ function advancePhase() {
 }
 
 /**
- * 開始海盜戰鬥
- * @param {number} pirateIndex - 海盜索引 (0 或 1)
- * @returns {Object} - 海盜資料
+ * 開始掠奪艦戰鬥
+ * @param {number} raiderIndex - 掠奪艦索引 (0 或 1)
+ * @returns {Object} - 掠奪艦資料
  */
-export function startPirateBattle(pirateIndex) {
-  const pirate = gameState.pirates[pirateIndex];
-  if (!pirate || pirate.defeated) {
+export function startRaiderBattle(raiderIndex) {
+  const raider = gameState.raiders[raiderIndex];
+  if (!raider || raider.defeated) {
     return null;
   }
 
   gameState.currentBattle = {
     hazardChoices: null,
-    selectedHazard: pirate,
+    selectedHazard: raider,
     playedCards: [],
     freeCardsUsed: 0,
-    freeCardsTotal: pirate.freeCards,
+    freeCardsTotal: raider.freeCards,
     currentFightingValue: 0,
-    requiredValue: pirate.hazardValue,
+    requiredValue: raider.hazardValue,
     usedAbilities: [],
     isStopTriggered: false
   };
 
-  return pirate;
+  return raider;
 }
 
 /**
@@ -661,16 +661,16 @@ export function getGameSummary() {
     life: gameState.life,
     maxLife: gameState.maxLife,
     difficulty: gameState.difficultyLevel,
-    robinsonDeckCount: gameState.robinsonDeck.length,
-    robinsonDiscardCount: gameState.robinsonDiscard.length,
+    resolveDeckCount: gameState.resolveDeck.length,
+    resolveDiscardCount: gameState.resolveDiscard.length,
     hazardDeckCount: gameState.hazardDeck.length,
     hazardDiscardCount: gameState.hazardDiscard.length,
     agingDeckCount: gameState.agingDeck.length,
-    piratesDefeated: gameState.piratesDefeated,
+    raidersDefeated: gameState.raidersDefeated,
     gameOver: gameState.gameOver,
     victory: gameState.victory,
     currentBattle: gameState.currentBattle,
-    pirates: gameState.pirates
+    raiders: gameState.raiders
   };
 }
 
@@ -683,19 +683,19 @@ export function calculateScore() {
   // 剩餘生命
   score += gameState.life * 5;
 
-  // 擊敗的海盜
-  score += gameState.piratesDefeated * 15;
+  // 擊敗的掠奪艦
+  score += gameState.raidersDefeated * 15;
 
-  // 剩餘危險卡（扣分）
+  // 剩餘險境卡（扣分）
   score -= gameState.hazardDeck.length * 3;
 
-  // 老化卡（扣分）
-  const agingInDeck = gameState.robinsonDeck.filter(c => c.isAging).length;
-  const agingInDiscard = gameState.robinsonDiscard.filter(c => c.isAging).length;
+  // 損耗卡（扣分）
+  const agingInDeck = gameState.resolveDeck.filter(c => c.isAging).length;
+  const agingInDiscard = gameState.resolveDiscard.filter(c => c.isAging).length;
   score -= (agingInDeck + agingInDiscard) * 5;
 
   // 戰鬥卡總值
-  const allFightingCards = [...gameState.robinsonDeck, ...gameState.robinsonDiscard];
+  const allFightingCards = [...gameState.resolveDeck, ...gameState.resolveDiscard];
   const totalFightingValue = allFightingCards.reduce((sum, card) => {
     return sum + (card.fightingValue || 0);
   }, 0);
@@ -705,7 +705,7 @@ export function calculateScore() {
     score,
     breakdown: {
       life: gameState.life * 5,
-      pirates: gameState.piratesDefeated * 15,
+      raiders: gameState.raidersDefeated * 15,
       hazards: -gameState.hazardDeck.length * 3,
       aging: -(agingInDeck + agingInDiscard) * 5,
       fighting: totalFightingValue

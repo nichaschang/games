@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Friday 魯賓遜漂流記</title>
+  <title>孤星訊號 Lone Signal</title>
+  <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -39,7 +40,7 @@
           <div class="phase-connector"></div>
           <div class="phase-dot red"></div>
           <div class="phase-connector"></div>
-          <div class="phase-dot pirate"></div>
+          <div class="phase-dot raider"></div>
         </div>
       </div>
 
@@ -57,10 +58,10 @@
     <div class="left-section deck-status">
       <h3>牌堆狀態</h3>
 
-      <div class="deck-stat-item robinson">
+      <div class="deck-stat-item resolve">
         <span class="deck-stat-icon">🃏</span>
-        <span class="deck-stat-label">Robinson</span>
-        <span id="left-robinson-count" class="deck-stat-value">18</span>
+        <span class="deck-stat-label">意志牌堆</span>
+        <span id="left-resolve-count" class="deck-stat-value">18</span>
       </div>
 
       <div class="deck-stat-item discard">
@@ -71,49 +72,49 @@
 
       <div class="deck-stat-item hazard">
         <span class="deck-stat-icon">⚔️</span>
-        <span class="deck-stat-label">危險牌</span>
+        <span class="deck-stat-label">險境牌</span>
         <span id="left-hazard-count" class="deck-stat-value">30</span>
       </div>
 
       <div class="deck-stat-item aging">
         <span class="deck-stat-icon">💀</span>
-        <span class="deck-stat-label">老化牌</span>
+        <span class="deck-stat-label">損耗牌</span>
         <span id="left-aging-count" class="deck-stat-value">10</span>
       </div>
     </div>
 
-    <!-- 海盜進度 -->
-    <div class="left-section pirate-status">
-      <h3>海盜進度</h3>
-      <div class="pirate-progress">
-        <div class="pirate-slot" id="pirate-slot-1">
-          <span class="pirate-icon">🏴‍☠️</span>
-          <span class="pirate-label">海盜 1</span>
-          <span class="pirate-state">未挑戰</span>
+    <!-- 掠奪艦進度 -->
+    <div class="left-section raider-status">
+      <h3>掠奪艦進度</h3>
+      <div class="raider-progress">
+        <div class="raider-slot" id="raider-slot-1">
+          <span class="raider-icon">🛸</span>
+          <span class="raider-label">掠奪艦 1</span>
+          <span class="raider-state">未挑戰</span>
         </div>
-        <div class="pirate-slot" id="pirate-slot-2">
-          <span class="pirate-icon">🏴‍☠️</span>
-          <span class="pirate-label">海盜 2</span>
-          <span class="pirate-state">未挑戰</span>
+        <div class="raider-slot" id="raider-slot-2">
+          <span class="raider-icon">🛸</span>
+          <span class="raider-label">掠奪艦 2</span>
+          <span class="raider-state">未挑戰</span>
         </div>
       </div>
       <div class="victory-condition">
-        <small>擊敗 2 位海盜即可獲勝</small>
+        <small>擊敗 2 位掠奪艦即可獲勝</small>
       </div>
     </div>
   </aside>
 
   <div id="game-container">
-    <!-- 海盜區 -->
-    <section id="pirate-area">
-      <h2>海盜</h2>
-      <div id="pirate-cards">
-        <div class="card pirate-card" id="pirate-1">
+    <!-- 掠奪艦區 -->
+    <section id="raider-area">
+      <h2>掠奪艦</h2>
+      <div id="raider-cards">
+        <div class="card raider-card" id="raider-1">
           <div class="card-inner">
             <div class="card-face card-back">?</div>
           </div>
         </div>
-        <div class="card pirate-card" id="pirate-2">
+        <div class="card raider-card" id="raider-2">
           <div class="card-inner">
             <div class="card-face card-back">?</div>
           </div>
@@ -128,12 +129,12 @@
           <div class="deck-count">
             <span id="hazard-count">30</span>
           </div>
-          <div class="deck-label">危險牌堆</div>
+          <div class="deck-label">險境牌堆</div>
         </div>
       </div>
       <div id="hazard-display">
         <div id="hazard-choices" class="hidden">
-          <p class="instruction">選擇一張危險卡面對：</p>
+          <p class="instruction">選擇一張險境卡面對：</p>
           <div id="hazard-choice-cards"></div>
         </div>
         <div id="current-hazard" class="hidden">
@@ -181,16 +182,16 @@
       </div>
     </section>
 
-    <!-- Robinson 牌堆區 -->
-    <section id="robinson-area">
-      <div id="robinson-deck-container">
-        <div class="deck" id="robinson-deck">
+    <!-- 意志牌堆區 -->
+    <section id="resolve-area">
+      <div id="resolve-deck-container">
+        <div class="deck" id="resolve-deck">
           <div class="deck-count">
-            <span id="robinson-count">18</span>
+            <span id="resolve-count">18</span>
           </div>
-          <div class="deck-label">Robinson 牌堆</div>
+          <div class="deck-label">意志牌堆</div>
         </div>
-        <div class="deck clickable" id="robinson-discard" title="點擊查看棄牌堆">
+        <div class="deck clickable" id="resolve-discard" title="點擊查看棄牌堆">
           <div class="deck-count">
             <span id="discard-count">0</span>
           </div>
@@ -199,7 +200,7 @@
         </div>
       </div>
       <div id="action-buttons">
-        <button id="btn-draw-hazard" class="btn btn-primary">抽危險卡</button>
+        <button id="btn-draw-hazard" class="btn btn-primary">抽險境卡</button>
         <button id="btn-draw-card" class="btn btn-primary hidden">抽戰鬥卡</button>
         <button id="btn-end-battle" class="btn btn-success hidden">結束戰鬥</button>
         <button id="btn-give-up" class="btn btn-danger hidden">放棄戰鬥</button>
@@ -208,7 +209,7 @@
 
     <!-- 訊息區 -->
     <section id="message-area">
-      <div id="game-message">點擊「抽危險卡」開始遊戲</div>
+      <div id="game-message">點擊「抽險境卡」開始遊戲</div>
     </section>
   </div>
 
@@ -242,7 +243,7 @@
         <div class="rule-group">
           <h4>遊戲流程</h4>
           <ol class="rule-list">
-            <li>抽 2 張危險卡，選 1 張面對</li>
+            <li>抽 2 張險境卡，選 1 張面對</li>
             <li>抽戰鬥卡對抗危險值</li>
             <li>免費抽卡用完後，每抽 1 張扣 1 生命</li>
             <li>戰鬥值 ≥ 危險值 = 勝利，獲得獎勵卡</li>
@@ -266,9 +267,9 @@
               <span class="phase-dot red"></span>
               <span>紅色 - 使用最高危險值</span>
             </div>
-            <div class="phase-item phase-pirate-bg">
-              <span class="phase-dot pirate"></span>
-              <span>海盜 - 擊敗 2 位海盜獲勝</span>
+            <div class="phase-item phase-raider-bg">
+              <span class="phase-dot raider"></span>
+              <span>掠奪艦 - 擊敗 2 位掠奪艦獲勝</span>
             </div>
           </div>
         </div>
@@ -304,7 +305,7 @@
             </div>
             <div class="value-item negative">
               <span class="value-badge">-1~-3</span>
-              <span>負面拖累（弱卡/老化卡）</span>
+              <span>負面拖累（弱卡/損耗卡）</span>
             </div>
           </div>
           <p class="card-tip">目標：獲得強卡、銷毀弱卡，提升牌組平均戰鬥值</p>
@@ -349,15 +350,15 @@
           </table>
         </div>
 
-        <!-- 老化卡 -->
+        <!-- 損耗卡 -->
         <div class="rule-group aging-section">
           <div class="aging-header">
             <span class="aging-icon">⚠</span>
-            <h4>老化卡（負面效果）</h4>
+            <h4>損耗卡（負面效果）</h4>
           </div>
           <div class="aging-warning">
-            <p><strong>觸發時機：</strong>當 Robinson 牌堆用盡需要重洗時</p>
-            <p><strong>效果：</strong>從老化牌堆抽 1 張加入棄牌堆，之後洗牌</p>
+            <p><strong>觸發時機：</strong>當 意志牌堆用盡需要重洗時</p>
+            <p><strong>效果：</strong>從損耗牌堆抽 1 張加入棄牌堆，之後洗牌</p>
           </div>
           <div class="aging-effects">
             <div class="aging-effect-item">
@@ -385,12 +386,12 @@
               <span class="effect-icon">🔢</span>
               <div class="effect-content">
                 <span class="effect-name">負戰鬥值</span>
-                <span class="effect-desc">老化卡通常有 -1 ~ -3 的戰鬥值</span>
+                <span class="effect-desc">損耗卡通常有 -1 ~ -3 的戰鬥值</span>
               </div>
             </div>
           </div>
           <div class="aging-tip">
-            <strong>銷毀老化卡需要 2 點</strong>（普通卡只需 1 點）
+            <strong>銷毀損耗卡需要 2 點</strong>（普通卡只需 1 點）
           </div>
         </div>
 
@@ -400,33 +401,33 @@
 
           <!-- 起始牌堆 -->
           <div class="deck-info">
-            <div class="deck-info-header robinson-bg">
+            <div class="deck-info-header resolve-bg">
               <span class="deck-icon">🃏</span>
               <span>起始牌堆（18 張）</span>
             </div>
             <div class="deck-info-content">
               <table class="deck-table">
-                <tr><td>吃東西</td><td>0</td><td>+1 生命</td><td>×2</td></tr>
-                <tr><td>分心</td><td>0/-1</td><td>無</td><td>×3</td></tr>
-                <tr><td>虛弱</td><td>-1</td><td>無</td><td>×3</td></tr>
-                <tr><td>專注</td><td>0</td><td>+1 卡牌</td><td>×3</td></tr>
-                <tr><td>意志力</td><td>+1</td><td>無</td><td>×3</td></tr>
-                <tr><td>天賦</td><td>+2</td><td>無</td><td>×2</td></tr>
-                <tr><td>勇氣</td><td>0</td><td>+2 卡牌</td><td>×1</td></tr>
-                <tr><td>智慧</td><td>0</td><td>交換</td><td>×1</td></tr>
+                <tr><td>口糧</td><td>0</td><td>+1 生命</td><td>×2</td></tr>
+                <tr><td>恍神</td><td>0/-1</td><td>無</td><td>×3</td></tr>
+                <tr><td>無力</td><td>-1</td><td>無</td><td>×3</td></tr>
+                <tr><td>掃描</td><td>0</td><td>+1 卡牌</td><td>×3</td></tr>
+                <tr><td>沉著</td><td>+1</td><td>無</td><td>×3</td></tr>
+                <tr><td>本能</td><td>+2</td><td>無</td><td>×2</td></tr>
+                <tr><td>直覺</td><td>0</td><td>+2 卡牌</td><td>×1</td></tr>
+                <tr><td>重整</td><td>0</td><td>交換</td><td>×1</td></tr>
               </table>
               <p class="deck-note">平均戰鬥值約 0，需透過遊戲強化</p>
             </div>
           </div>
 
-          <!-- 危險牌堆 -->
+          <!-- 險境牌堆 -->
           <div class="deck-info">
             <div class="deck-info-header hazard-bg">
               <span class="deck-icon">⚔️</span>
-              <span>危險牌堆（30 張）</span>
+              <span>險境牌堆（30 張）</span>
             </div>
             <div class="deck-info-content">
-              <p class="deck-desc">每張危險卡有：</p>
+              <p class="deck-desc">每張險境卡有：</p>
               <ul class="deck-features">
                 <li><span class="feature-label">三階段危險值</span>綠/黃/紅</li>
                 <li><span class="feature-label">免費抽卡數</span>1-4 張</li>
@@ -436,11 +437,11 @@
             </div>
           </div>
 
-          <!-- 老化牌堆 -->
+          <!-- 損耗牌堆 -->
           <div class="deck-info">
             <div class="deck-info-header aging-bg">
               <span class="deck-icon">💀</span>
-              <span>老化牌堆（9-11 張）</span>
+              <span>損耗牌堆（9-11 張）</span>
             </div>
             <div class="deck-info-content">
               <ul class="deck-features">
@@ -448,23 +449,23 @@
                 <li><span class="feature-label">負面能力</span>停止、扣血、最高=0</li>
                 <li><span class="feature-label">銷毀費用</span>2 點（較高）</li>
               </ul>
-              <p class="deck-note">第 1 級難度移除「非常愚蠢」卡</p>
+              <p class="deck-note">第 1 級難度移除重度損耗卡</p>
             </div>
           </div>
 
-          <!-- 海盜牌 -->
+          <!-- 掠奪艦牌 -->
           <div class="deck-info">
-            <div class="deck-info-header pirate-bg">
-              <span class="deck-icon">🏴‍☠️</span>
-              <span>海盜卡（隨機 2 張）</span>
+            <div class="deck-info-header raider-bg">
+              <span class="deck-icon">🛸</span>
+              <span>掠奪艦卡（隨機 2 張）</span>
             </div>
             <div class="deck-info-content">
               <ul class="deck-features">
                 <li><span class="feature-label">危險值</span>14 ~ 35</li>
                 <li><span class="feature-label">免費抽卡</span>2-6 張</li>
-                <li><span class="feature-label">特殊能力</span>部分海盜有</li>
+                <li><span class="feature-label">特殊能力</span>部分掠奪艦有</li>
               </ul>
-              <p class="deck-note">必須擊敗 2 位海盜才能獲勝</p>
+              <p class="deck-note">必須擊敗 2 位掠奪艦才能獲勝</p>
             </div>
           </div>
         </div>
@@ -475,8 +476,8 @@
           <ul class="tip-list">
             <li>故意輸掉戰鬥來銷毀弱卡是重要策略</li>
             <li>點擊已出的卡牌可使用其能力</li>
-            <li>銷毀老化卡需要 2 點，普通卡 1 點</li>
-            <li>為海盜戰鬥保留足夠生命值</li>
+            <li>銷毀損耗卡需要 2 點，普通卡 1 點</li>
+            <li>為掠奪艦戰鬥保留足夠生命值</li>
           </ul>
         </div>
       </div>
@@ -533,7 +534,7 @@
         <div class="difficulty-options">
           <button class="btn difficulty-btn" data-level="1">
             <span class="difficulty-level">第 1 級</span>
-            <span class="difficulty-desc">入門難度（移除非常愚蠢卡）</span>
+            <span class="difficulty-desc">入門難度（移除重度損耗卡）</span>
           </button>
           <button class="btn difficulty-btn" data-level="2">
             <span class="difficulty-level">第 2 級</span>

@@ -15,9 +15,9 @@
   --color-card-bg: #fff;
   --color-card-border: #ccc;
   --color-hazard: #8B4513;
-  --color-pirate: #1a1a2e;
+  --color-raider: #1a1a2e;
   --color-aging: #4a0080;
-  --color-robinson: #2e7d32;
+  --color-resolve: #2e7d32;
   --shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
   --radius: 8px;
 }
@@ -138,7 +138,7 @@ body {
   border-left-color: var(--color-red);
 }
 
-.phase-block.pirate-phase {
+.phase-block.raider-phase {
   border-left-color: #9c27b0;
 }
 
@@ -165,7 +165,7 @@ body {
 .phase-progress .phase-dot.green { background: var(--color-green); }
 .phase-progress .phase-dot.yellow { background: var(--color-yellow); }
 .phase-progress .phase-dot.red { background: var(--color-red); }
-.phase-progress .phase-dot.pirate { background: #9c27b0; }
+.phase-progress .phase-dot.raider { background: #9c27b0; }
 
 .phase-connector {
   flex: 1;
@@ -198,8 +198,8 @@ body {
   margin-bottom: 0;
 }
 
-.deck-stat-item.robinson {
-  border-left-color: var(--color-robinson);
+.deck-stat-item.resolve {
+  border-left-color: var(--color-resolve);
 }
 
 .deck-stat-item.discard {
@@ -231,14 +231,14 @@ body {
   text-align: right;
 }
 
-/* 海盜進度 */
-.pirate-progress {
+/* 掠奪艦進度 */
+.raider-progress {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
-.pirate-slot {
+.raider-slot {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -248,22 +248,22 @@ body {
   border: 2px solid transparent;
 }
 
-.pirate-slot.defeated {
+.raider-slot.defeated {
   border-color: var(--color-green);
   background: rgba(76, 175, 80, 0.15);
 }
 
-.pirate-slot .pirate-icon {
+.raider-slot .raider-icon {
   font-size: 18px;
 }
 
-.pirate-slot .pirate-label {
+.raider-slot .raider-label {
   flex: 1;
   font-size: 12px;
   font-weight: 600;
 }
 
-.pirate-slot .pirate-state {
+.raider-slot .raider-state {
   font-size: 10px;
   padding: 3px 8px;
   background: rgba(255, 255, 255, 0.1);
@@ -271,7 +271,7 @@ body {
   opacity: 0.7;
 }
 
-.pirate-slot.defeated .pirate-state {
+.raider-slot.defeated .raider-state {
   background: var(--color-green);
   opacity: 1;
 }
@@ -555,12 +555,12 @@ body {
 .phase-dot.green { background: var(--color-green); }
 .phase-dot.yellow { background: var(--color-yellow); }
 .phase-dot.red { background: var(--color-red); }
-.phase-dot.pirate { background: #9c27b0; }
+.phase-dot.raider { background: #9c27b0; }
 
 .phase-green-bg { background: rgba(76, 175, 80, 0.15); }
 .phase-yellow-bg { background: rgba(255, 193, 7, 0.15); }
 .phase-red-bg { background: rgba(244, 67, 54, 0.15); }
-.phase-pirate-bg { background: rgba(156, 39, 176, 0.15); }
+.phase-raider-bg { background: rgba(156, 39, 176, 0.15); }
 
 /* 能力表格 */
 .ability-table {
@@ -612,7 +612,7 @@ body {
   width: 60px;
   height: 85px;
   background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
-  border: 2px solid var(--color-robinson);
+  border: 2px solid var(--color-resolve);
   border-radius: 6px;
   display: flex;
   flex-direction: column;
@@ -631,13 +631,13 @@ body {
 .diagram-value {
   font-size: 22px;
   font-weight: bold;
-  color: var(--color-robinson);
+  color: var(--color-resolve);
   line-height: 1;
 }
 
 .diagram-ability {
   font-size: 7px;
-  background: var(--color-robinson);
+  background: var(--color-resolve);
   color: #fff;
   padding: 2px 5px;
   border-radius: 2px;
@@ -730,7 +730,7 @@ body {
   margin: 0;
 }
 
-/* === 老化卡特殊區塊 === */
+/* === 損耗卡特殊區塊 === */
 .aging-section {
   background: linear-gradient(135deg, rgba(74, 0, 128, 0.2) 0%, rgba(128, 0, 128, 0.15) 100%);
   border: 2px solid var(--color-aging);
@@ -867,7 +867,7 @@ body {
   font-weight: 600;
 }
 
-.deck-info-header.robinson-bg {
+.deck-info-header.resolve-bg {
   background: rgba(46, 125, 50, 0.3);
   color: #a5d6a7;
 }
@@ -882,7 +882,7 @@ body {
   color: #ce93d8;
 }
 
-.deck-info-header.pirate-bg {
+.deck-info-header.raider-bg {
   background: rgba(156, 39, 176, 0.3);
   color: #e1bee7;
 }
@@ -1007,7 +1007,7 @@ body {
 .phase-green { color: var(--color-green); }
 .phase-yellow { color: var(--color-yellow); }
 .phase-red { color: var(--color-red); }
-.phase-pirate { color: #9c27b0; }
+.phase-raider { color: #9c27b0; }
 
 /* === 區塊樣式 === */
 section {
@@ -1070,7 +1070,7 @@ section h2 {
 /* === 戰鬥卡樣式 === */
 .fighting-card .card-front {
   background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
-  border-color: var(--color-robinson);
+  border-color: var(--color-resolve);
 }
 
 .fighting-card .card-name {
@@ -1082,7 +1082,7 @@ section h2 {
 .fighting-card .card-value {
   font-size: 28px;
   font-weight: bold;
-  color: var(--color-robinson);
+  color: var(--color-resolve);
 }
 
 .fighting-card .card-value.negative {
@@ -1093,7 +1093,7 @@ section h2 {
   font-size: 9px;
   margin-top: 5px;
   padding: 3px 6px;
-  background: var(--color-robinson);
+  background: var(--color-resolve);
   color: #fff;
   border-radius: 3px;
 }
@@ -1103,7 +1103,7 @@ section h2 {
   text-decoration: line-through;
 }
 
-/* === 危險卡樣式 === */
+/* === 險境卡樣式 === */
 .hazard-card .card-front {
   background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);
   border-color: var(--color-hazard);
@@ -1162,7 +1162,7 @@ section h2 {
 .hazard-card .reward-value {
   font-size: 16px;
   font-weight: bold;
-  color: var(--color-robinson);
+  color: var(--color-resolve);
 }
 
 .hazard-card .reward-ability {
@@ -1170,40 +1170,40 @@ section h2 {
   color: var(--color-blue);
 }
 
-/* === 海盜卡樣式 === */
-.pirate-card .card-front {
+/* === 掠奪艦卡樣式 === */
+.raider-card .card-front {
   background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
   border-color: #9c27b0;
   color: #fff;
 }
 
-.pirate-card .pirate-name {
+.raider-card .raider-name {
   font-size: 10px;
   margin-bottom: 5px;
 }
 
-.pirate-card .pirate-value {
+.raider-card .raider-value {
   font-size: 28px;
   font-weight: bold;
   color: var(--color-red);
 }
 
-.pirate-card .pirate-free {
+.raider-card .raider-free {
   font-size: 10px;
   margin-top: 5px;
 }
 
-.pirate-card .pirate-ability {
+.raider-card .raider-ability {
   font-size: 8px;
   margin-top: 5px;
   color: var(--color-yellow);
 }
 
-.pirate-card.defeated {
+.raider-card.defeated {
   opacity: 0.5;
 }
 
-.pirate-card.defeated::after {
+.raider-card.defeated::after {
   content: '✓';
   position: absolute;
   top: 50%;
@@ -1213,7 +1213,7 @@ section h2 {
   color: var(--color-green);
 }
 
-/* === 老化卡樣式 === */
+/* === 損耗卡樣式 === */
 .aging-card .card-front {
   background: linear-gradient(135deg, #e1bee7 0%, #ce93d8 100%);
   border-color: var(--color-aging);
@@ -1265,12 +1265,12 @@ section h2 {
   border-color: #5d4037;
 }
 
-#robinson-deck {
-  background: linear-gradient(135deg, var(--color-robinson) 0%, #388e3c 100%);
+#resolve-deck {
+  background: linear-gradient(135deg, var(--color-resolve) 0%, #388e3c 100%);
   border-color: #1b5e20;
 }
 
-#robinson-discard {
+#resolve-discard {
   background: linear-gradient(135deg, #455a64 0%, #607d8b 100%);
   border-color: #37474f;
 }
@@ -1292,11 +1292,11 @@ section h2 {
 }
 
 /* === 區塊佈局 === */
-#pirate-area {
+#raider-area {
   text-align: center;
 }
 
-#pirate-cards {
+#raider-cards {
   display: flex;
   justify-content: center;
   gap: 20px;
@@ -1399,13 +1399,13 @@ section h2 {
   filter: grayscale(1);
 }
 
-#robinson-area {
+#resolve-area {
   display: flex;
   align-items: center;
   gap: 20px;
 }
 
-#robinson-deck-container {
+#resolve-deck-container {
   display: flex;
   gap: 15px;
 }
@@ -1692,7 +1692,7 @@ section h2 {
   }
 
   .fighting-card .card-value,
-  .pirate-card .pirate-value {
+  .raider-card .raider-value {
     font-size: 20px;
   }
 
@@ -1709,7 +1709,7 @@ section h2 {
     flex-direction: column;
   }
 
-  #robinson-area {
+  #resolve-area {
     flex-direction: column;
   }
 
@@ -1760,11 +1760,11 @@ section h2 {
     padding: 8px;
   }
 
-  .pirate-progress {
+  .raider-progress {
     flex-direction: row;
   }
 
-  .pirate-slot {
+  .raider-slot {
     flex: 1;
   }
 }
