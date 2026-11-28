@@ -197,3 +197,35 @@ tr.severe td { color: #ffb3c0; }
   .stars { animation: none; }
   .rule-section { opacity: 1; transform: none; }
 }
+
+/* ===== 全息 HUD 外觀（與遊戲頁一致） ===== */
+body {
+  background:
+    linear-gradient(rgba(58, 209, 255, 0.035) 1px, transparent 1px) 0 0 / 40px 40px,
+    linear-gradient(90deg, rgba(58, 209, 255, 0.035) 1px, transparent 1px) 0 0 / 40px 40px,
+    radial-gradient(900px 500px at 50% -10%, rgba(40, 90, 200, 0.35), transparent 60%),
+    linear-gradient(180deg, #060a1a, #03050d);
+  background-attachment: fixed;
+}
+.rule-section, .toc, .tile, .table-wrap, .result, .callout, .phase {
+  border-radius: 4px;
+}
+.rule-section, .toc {
+  position: relative;
+  background: linear-gradient(160deg, rgba(20, 40, 90, 0.55), rgba(8, 13, 32, 0.82) 55%);
+  border-color: rgba(58, 209, 255, 0.16);
+}
+.rule-section::after {
+  content: ""; position: absolute; inset: -1px; pointer-events: none;
+  background:
+    linear-gradient(#3ad1ff, #3ad1ff) top left / 14px 2px no-repeat,
+    linear-gradient(#3ad1ff, #3ad1ff) top left / 2px 14px no-repeat,
+    linear-gradient(#3ad1ff, #3ad1ff) bottom right / 14px 2px no-repeat,
+    linear-gradient(#3ad1ff, #3ad1ff) bottom right / 2px 14px no-repeat;
+  opacity: 0.7;
+}
+.rule-section h2 { color: #3ad1ff; letter-spacing: 0.12em; }
+.rule-section h2::before { width: 7px; height: 7px; border-radius: 0; transform: rotate(45deg); box-shadow: 0 0 8px #3ad1ff; }
+.steps > li::before { border-radius: 0; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+.back-btn { border-radius: 0; clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
+.toc a { border-radius: 0; }

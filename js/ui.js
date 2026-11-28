@@ -381,7 +381,7 @@ function renderHazardChoices(choices) {
   elements.hazardChoiceCards.innerHTML = choices.map((hazard, index) =>
     `<button type="button" class="card hazard-card is-actionable" data-choice-index="${index}"
       aria-label="面對「${hazard.name}」">
-      ${renderHazardCardContent(hazard)}
+      ${renderHazardCardContent(hazard, gameState.phase)}
     </button>`
   ).join('');
   flyFrom(document.getElementById('hazard-deck'), elements.hazardChoiceCards.children);
@@ -468,23 +468,20 @@ function abilityChip(ability, count, className) {
  */
 function renderHazardCardContent(hazard, activePhase = null) {
   const reward = hazard.reward;
+  const v = hazard.hazardValues;
+  const current = activePhase && v[activePhase] !== undefined ? v[activePhase] : v.green;
+  const hex = phase => `<span class="hazard-value ${phase} ${activePhase === phase ? 'active' : ''}">${v[phase]}</span>`;
   return `
     <div class="card-inner">
       <div class="card-face card-front">
-        <div class="hazard-art">
-          ${hazard.image ? `<img src="${hazard.image}" alt="" loading="lazy" draggable="false">` : ''}
-          <div class="hazard-name">${hazard.name}</div>
-        </div>
-        <div class="hazard-values">
-          <span class="hazard-value green ${activePhase === 'green' ? 'active' : ''}">${hazard.hazardValues.green}</span>
-          <span class="hazard-value yellow ${activePhase === 'yellow' ? 'active' : ''}">${hazard.hazardValues.yellow}</span>
-          <span class="hazard-value red ${activePhase === 'red' ? 'active' : ''}">${hazard.hazardValues.red}</span>
-        </div>
-        <div class="hazard-free-cards">免費: ${hazard.freeCards}</div>
-        <div class="hazard-reward">
-          <div class="reward-label">獎勵</div>
-          <div class="reward-value">+${reward.fightingValue}</div>
-          ${reward.ability ? abilityChip(reward.ability, reward.abilityCount, 'reward-ability') : ''}
+        <div class="holo-tag">HAZARD・險境</div>
+        <div class="hazard-name">${hazard.name}</div>
+        <div class="holo-big">${current}</div>
+        ${hazardGlyph(hazard.name)}
+        <div class="hazard-values">${hex('green')}${hex('yellow')}${hex('red')}</div>
+        <div class="holo-foot">
+          <span class="hazard-free-cards">免費 ${hazard.freeCards}</span>
+          <span class="hazard-reward">獎勵 <b class="reward-value">+${reward.fightingValue}</b>${reward.ability ? abilityChip(reward.ability, reward.abilityCount, 'reward-ability') : ''}</span>
         </div>
       </div>
     </div>
@@ -498,29 +495,18 @@ function renderRaiderCard(raider) {
   return `
     <div class="card-inner">
       <div class="card-face card-front">
-        ${iconSvg('interceptor-ship', 'icon raider-art')}
+        <div class="holo-tag">RAIDER・掠奪艦</div>
         <div class="raider-name">${raider.name}</div>
-        <div class="raider-value">${raider.hazardValue}</div>
-        <div class="raider-free">免費: ${raider.freeCards}</div>
+        <div class="holo-big raider-value">${raider.hazardValue}</div>
+        ${raiderGlyph()}
         ${raider.specialAbilityText ? `<div class="raider-ability">${raider.specialAbilityText}</div>` : ''}
+        <div class="holo-foot"><span class="raider-free">免費 ${raider.freeCards}</span><span>不能放棄</span></div>
       </div>
     </div>
   `;
 }
 
-function renderRaiderCardContent(raider) {
-  return `
-    <div class="card-inner">
-      <div class="card-face card-front">
-        ${iconSvg('interceptor-ship', 'icon raider-art')}
-        <div class="raider-name">${raider.name}</div>
-        <div class="raider-value">${raider.hazardValue}</div>
-        <div class="raider-free">免費: ${raider.freeCards}</div>
-        ${raider.specialAbilityText ? `<div class="raider-ability">${raider.specialAbilityText}</div>` : ''}
-      </div>
-    </div>
-  `;
-}
+const renderRaiderCardContent = renderRaiderCard;
 
 /**
  * 渲染已出的戰鬥卡
@@ -569,6 +555,7 @@ function renderFightingCard(card) {
     <div class="card ${cardClass} ${destroyedClass} ${actionable}" data-instance-id="${card.instanceId}">
       <div class="card-inner">
         <div class="card-face card-front">
+          <div class="holo-tag">${isAging ? 'WEAR・損耗' : 'RESOLVE・意志'}</div>
           <div class="card-name">${card.name}</div>
           <div class="card-value ${card.fightingValue < 0 ? 'negative' : ''}">${displayValue}</div>
           ${isAging ? iconSvg('cracked-glass', 'icon card-watermark') : ''}
