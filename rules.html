@@ -231,7 +231,14 @@
         entries.forEach(e => {
           if (!e.isIntersecting) return;
           links.forEach(a => a.classList.remove('active'));
-          links.get(e.target.id)?.classList.add('active');
+          const link = links.get(e.target.id);
+          if (!link) return;
+          link.classList.add('active');
+          // 窄螢幕的橫向目錄：把目前段落捲到中間
+          const list = link.closest('ol');
+          if (list.scrollWidth > list.clientWidth) {
+            list.scrollTo({ left: link.offsetLeft - (list.clientWidth - link.offsetWidth) / 2, behavior: 'smooth' });
+          }
         });
       }, { rootMargin: '-35% 0px -60% 0px' });
       sections.forEach(s => { reveal.observe(s); spy.observe(s); });

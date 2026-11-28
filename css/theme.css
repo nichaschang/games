@@ -368,6 +368,7 @@ button.card {
   #left-panel .player-status .phase-progress .phase-connector { width: 6px; }
   #hazard-deck { display: none; }
   .btn { font-size: 13px; }
+  #action-buttons .btn { padding: 8px 4px; letter-spacing: 0; }
 }
 
 .modal-content > .btn { margin-top: 18px; min-width: 140px; }

@@ -571,8 +571,8 @@ function updateButtons(summary) {
   elements.btnDrawCard.disabled = inBattle && battle.isStopTriggered;
   elements.btnDrawCard.classList.toggle('is-paid', inBattle && !canDrawFree);
   elements.btnDrawCard.textContent = canDrawFree
-    ? `抽卡（免費 ${battle.freeCardsTotal - battle.freeCardsUsed}）`
-    : `抽卡（−${paidCost} 生命）`;
+    ? `抽卡・免費 ${battle.freeCardsTotal - battle.freeCardsUsed}`
+    : `抽卡・−${paidCost} 生命`;
 
   // 結束戰鬥按鈕
   elements.btnEndBattle.classList.toggle('hidden', !inBattle);
@@ -925,7 +925,6 @@ function handleDefeat(result) {
   }
 
   showMessage(`戰鬥失敗！損失 ${result.lifeLost} 點生命`);
-  showBanner('失敗', `損失 ${result.lifeLost} 點生命`, 'lose');
 
   // 顯示銷毀卡牌選項
   if (result.canDestroy && result.destroyPoints > 0 && gameState.currentBattle?.playedCards.length > 0) {
@@ -1010,6 +1009,9 @@ function completeDefeat(lifeLost) {
 
   if (gameState.gameOver) {
     showGameOver();
+  } else {
+    // 銷毀彈窗關掉後才顯示，避免橫幅蓋住彈窗內容
+    showBanner('失敗', `損失 ${lifeLost} 點生命`, 'lose');
   }
 }
 
