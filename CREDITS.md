@@ -26,9 +26,9 @@
 | interceptor-ship | Delapouite | https://game-icons.net/1x1/delapouite/interceptor-ship.html |
 | satellite-communication | Delapouite | https://game-icons.net/1x1/delapouite/satellite-communication.html |
 
-## 險境卡插圖：NASA Image and Video Library
+## 戰場背景照片：NASA Image and Video Library
 
-NASA 製作的影像一般不受著作權限制；依 NASA 影像使用規範標示來源，且不暗示 NASA 背書。圖片已裁切並縮成 320×240。
+NASA 製作的影像一般不受著作權限制；依 NASA 影像使用規範標示來源，且不暗示 NASA 背書。圖片已裁切並縮成 320×240，戰鬥時轉成雙色調當險境區背景。
 
 | 險境 | 檔案 | 標題 | 來源標示 | 原圖 |
 |---|---|---|---|---|
