@@ -15,6 +15,19 @@ import {
   startRaiderBattle,
   calculateScore
 } from './game.js';
+import { setNumber, pulseClass, showBanner, dealIn, wait } from './fx.js';
+
+const PHASE_NAMES = { green: '綠色', yellow: '黃色', red: '紅色', raider: '掠奪艦' };
+
+// 上一次畫面的狀態，用來判斷要播哪些回饋動畫
+const fxState = {
+  life: null,
+  phase: null,
+  hazardKey: null,
+  choiceKey: null,
+  playedIds: new Set(),
+  winning: null
+};
 
 // UI 狀態
 const uiState = {
@@ -217,18 +230,23 @@ export function updateUI() {
  * 更新狀態欄
  */
 function updateStatusBar(summary) {
-  elements.lifeDisplay.textContent = summary.life;
-  elements.lifeDisplay.style.color = summary.life <= 5 ? '#F44336' : '';
+  setNumber(elements.lifeDisplay, summary.life);
+  elements.lifeDisplay.classList.toggle('critical', summary.life <= 5);
 
-  const phaseNames = {
-    green: '綠色',
-    yellow: '黃色',
-    red: '紅色',
-    raider: '掠奪艦'
-  };
+  const lifeBlock = elements.lifeDisplay.closest('.status-block');
+  if (fxState.life !== null && summary.life < fxState.life) pulseClass(lifeBlock, 'fx-hit');
+  if (fxState.life !== null && summary.life > fxState.life) pulseClass(lifeBlock, 'fx-heal');
+  fxState.life = summary.life;
 
-  elements.phaseDisplay.textContent = phaseNames[summary.phase];
+  elements.phaseDisplay.textContent = PHASE_NAMES[summary.phase];
   elements.phaseDisplay.className = `status-value phase-${summary.phase}`;
+
+  if (fxState.phase !== null && summary.phase !== fxState.phase) {
+    pulseClass(elements.phaseBlock, 'fx-phase-change');
+    showBanner(`進入${PHASE_NAMES[summary.phase]}階段`,
+      summary.phase === 'raider' ? '擊退兩艘掠奪艦就能升空' : '險境難度提高了', 'phase');
+  }
+  fxState.phase = summary.phase;
 
   elements.difficultyDisplay.textContent = `第 ${summary.difficulty} 級`;
 }
@@ -245,11 +263,11 @@ function updateLeftPanel(summary) {
 
     // 根據生命值變更顏色
     if (summary.life <= 5) {
-      elements.lifeBarFill.style.background = 'linear-gradient(90deg, #f44336, #ff5252)';
+      elements.lifeBarFill.style.background = 'linear-gradient(90deg, var(--red), #ff8a96)';
     } else if (summary.life <= 10) {
-      elements.lifeBarFill.style.background = 'linear-gradient(90deg, #ff9800, #ffb74d)';
+      elements.lifeBarFill.style.background = 'linear-gradient(90deg, var(--hazard), var(--yellow))';
     } else {
-      elements.lifeBarFill.style.background = 'linear-gradient(90deg, #e91e63, #f06292)';
+      elements.lifeBarFill.style.background = 'linear-gradient(90deg, var(--resolve), var(--accent))';
     }
   }
 
@@ -272,18 +290,10 @@ function updateLeftPanel(summary) {
   }
 
   // 更新牌堆計數
-  if (elements.leftResolveCount) {
-    elements.leftResolveCount.textContent = summary.resolveDeckCount;
-  }
-  if (elements.leftDiscardCount) {
-    elements.leftDiscardCount.textContent = summary.resolveDiscardCount;
-  }
-  if (elements.leftHazardCount) {
-    elements.leftHazardCount.textContent = summary.hazardDeckCount;
-  }
-  if (elements.leftAgingCount) {
-    elements.leftAgingCount.textContent = summary.agingDeckCount || 0;
-  }
+  setNumber(elements.leftResolveCount, summary.resolveDeckCount);
+  setNumber(elements.leftDiscardCount, summary.resolveDiscardCount);
+  setNumber(elements.leftHazardCount, summary.hazardDeckCount);
+  setNumber(elements.leftAgingCount, summary.agingDeckCount || 0);
 
   // 更新掠奪艦進度
   updateRaiderProgress(summary);
@@ -313,9 +323,9 @@ function updateRaiderProgress(summary) {
  * 更新牌堆計數
  */
 function updateDecks(summary) {
-  elements.hazardCount.textContent = summary.hazardDeckCount;
-  elements.resolveCount.textContent = summary.resolveDeckCount;
-  elements.discardCount.textContent = summary.resolveDiscardCount;
+  setNumber(elements.hazardCount, summary.hazardDeckCount);
+  setNumber(elements.resolveCount, summary.resolveDeckCount);
+  setNumber(elements.discardCount, summary.resolveDiscardCount);
 }
 
 /**
@@ -348,12 +358,15 @@ function updateBattleArea(summary) {
   else if (battle?.selectedHazard) {
     elements.hazardChoices.classList.add('hidden');
     elements.currentHazard.classList.remove('hidden');
+    fxState.choiceKey = null;
     renderCurrentHazard(battle, summary.phase);
   }
   // 無戰鬥
   else {
     elements.hazardChoices.classList.add('hidden');
     elements.currentHazard.classList.add('hidden');
+    fxState.choiceKey = null;
+    fxState.hazardKey = null;
   }
 
   // 已出的戰鬥卡
@@ -364,17 +377,31 @@ function updateBattleArea(summary) {
  * 渲染險境卡選擇
  */
 function renderHazardChoices(choices) {
-  elements.hazardChoiceCards.innerHTML = choices.map((hazard, index) =>
-    `<div class="card hazard-card" data-choice-index="${index}">
-      ${renderHazardCardContent(hazard)}
-    </div>`
-  ).join('');
+  const key = choices.map(h => h.instanceId).join('|');
+  if (key === fxState.choiceKey && elements.hazardChoiceCards.children.length) return;
+  fxState.choiceKey = key;
 
-  // 綁定選擇事件
-  elements.hazardChoiceCards.querySelectorAll('.card').forEach(card => {
-    card.addEventListener('click', () => {
-      const index = parseInt(card.dataset.choiceIndex);
-      handleSelectHazard(index);
+  elements.hazardChoiceCards.innerHTML = choices.map((hazard, index) =>
+    `<button type="button" class="card hazard-card is-actionable" data-choice-index="${index}"
+      aria-label="面對「${hazard.name}」">
+      ${renderHazardCardContent(hazard)}
+    </button>`
+  ).join('');
+  dealIn(elements.hazardChoiceCards.children);
+
+  // 綁定選擇事件：選中的放大、另一張淡出，再進入戰鬥
+  const cards = elements.hazardChoiceCards.querySelectorAll('.card');
+  cards.forEach(card => {
+    card.addEventListener('click', async () => {
+      if (elements.hazardChoiceCards.classList.contains('is-picking')) return;
+      elements.hazardChoiceCards.classList.add('is-picking');
+      cards.forEach(c => {
+        c.classList.remove('fx-deal');
+        c.classList.add(c === card ? 'fx-picked' : 'fx-dismissed');
+      });
+      await wait(280);
+      elements.hazardChoiceCards.classList.remove('is-picking');
+      handleSelectHazard(parseInt(card.dataset.choiceIndex));
     });
   });
 }
@@ -396,13 +423,28 @@ function renderCurrentHazard(battle, phase) {
     elements.activeHazard.classList.remove('raider-card');
   }
 
+  const hazardKey = hazard.instanceId;
+  if (hazardKey !== fxState.hazardKey) {
+    fxState.hazardKey = hazardKey;
+    fxState.winning = null;
+    dealIn([elements.activeHazard], 'fx-reveal');
+  }
+
   // 更新戰鬥資訊
-  elements.requiredValue.textContent = battle.requiredValue;
-  elements.currentFightingValue.textContent = battle.currentFightingValue;
+  setNumber(elements.requiredValue, battle.requiredValue);
+  setNumber(elements.currentFightingValue, battle.currentFightingValue);
 
   const diff = battle.currentFightingValue - battle.requiredValue;
-  elements.battleDifference.textContent = diff >= 0 ? `+${diff}` : diff;
-  elements.battleDifference.className = `value ${diff >= 0 ? 'winning' : 'losing'}`;
+  const winning = diff >= 0;
+  setNumber(elements.battleDifference, diff, v => (v >= 0 ? `+${v}` : String(v)));
+  elements.battleDifference.classList.toggle('winning', winning);
+  elements.battleDifference.classList.toggle('losing', !winning);
+
+  // 從落後翻成領先時給一個明顯的提示
+  if (fxState.winning === false && winning) {
+    pulseClass(elements.battleDifference.closest('#battle-info'), 'fx-turn-winning');
+  }
+  fxState.winning = winning;
 }
 
 /**
@@ -465,6 +507,12 @@ function renderRaiderCardContent(raider) {
 function renderPlayedCards(cards) {
   elements.playedCards.innerHTML = cards.map(card => renderFightingCard(card)).join('');
 
+  // 新抽到的卡才播發牌動畫
+  const fresh = [...elements.playedCards.querySelectorAll('.card')]
+    .filter(el => !fxState.playedIds.has(el.dataset.instanceId));
+  dealIn(fresh);
+  fxState.playedIds = new Set(cards.map(c => c.instanceId));
+
   // 綁定卡牌點擊事件（用於能力）
   elements.playedCards.querySelectorAll('.card').forEach(cardEl => {
     cardEl.addEventListener('click', () => {
@@ -482,13 +530,14 @@ function renderFightingCard(card) {
   const isAging = card.isAging;
   const cardClass = isAging ? 'aging-card' : 'fighting-card';
   const destroyedClass = card.isDestroyed ? 'destroyed' : '';
+  const actionable = !isAging && card.ability && !card.abilityUsed && !card.isDestroyed ? 'is-actionable' : '';
 
   let displayValue = card.fightingValue;
   if (card.isDoubled) displayValue = `${card.fightingValue}×2`;
   if (card.isDestroyed) displayValue = '0';
 
   return `
-    <div class="card ${cardClass} ${destroyedClass}" data-instance-id="${card.instanceId}">
+    <div class="card ${cardClass} ${destroyedClass} ${actionable}" data-instance-id="${card.instanceId}">
       <div class="card-inner">
         <div class="card-face card-front">
           <div class="card-name">${card.name}</div>
@@ -542,6 +591,7 @@ function showRaiderSelection(raiders) {
     if (!raider.defeated) {
       const raiderEl = index === 0 ? elements.raider1 : elements.raider2;
       raiderEl.style.cursor = 'pointer';
+      raiderEl.classList.add('is-actionable');
       raiderEl.onclick = () => handleStartRaiderBattle(index);
     }
   });
@@ -845,6 +895,9 @@ function handleVictory(result) {
   finalizeBattle(0); // 勝利時不額外扣生命
   updateUI();
   showMessage(message);
+  if (!gameState.gameOver) {
+    showBanner('勝利！', result.rewardCard ? `獲得「${result.rewardCard.name}」` : '掠奪艦被擊退了', 'win');
+  }
 
   // 檢查遊戲結束
   if (gameState.gameOver) {
@@ -866,6 +919,7 @@ function handleDefeat(result) {
   }
 
   showMessage(`戰鬥失敗！損失 ${result.lifeLost} 點生命`);
+  showBanner('失敗', `損失 ${result.lifeLost} 點生命`, 'lose');
 
   // 顯示銷毀卡牌選項
   if (result.canDestroy && result.destroyPoints > 0 && gameState.currentBattle?.playedCards.length > 0) {
@@ -986,6 +1040,8 @@ function handleStartRaiderBattle(raiderIndex) {
   elements.raider2.onclick = null;
   elements.raider1.style.cursor = '';
   elements.raider2.style.cursor = '';
+  elements.raider1.classList.remove('is-actionable');
+  elements.raider2.classList.remove('is-actionable');
 
   uiState.battleCount++;
   addLog(`【掠奪艦戰鬥 ${gameState.raidersDefeated + 1}/2】`, LogType.PHASE);
@@ -1125,6 +1181,8 @@ function clearLog() {
 export function initLog(difficulty) {
   clearLog();
   uiState.battleCount = 0;
+  // 新的一局不播「扣血／換階段」等差異動畫
+  Object.assign(fxState, { life: null, phase: null, hazardKey: null, choiceKey: null, playedIds: new Set(), winning: null });
   const difficultyNames = ['', '入門', '標準', '進階', '專家'];
   addLog(`遊戲開始 - ${difficultyNames[difficulty]}難度`, LogType.PHASE);
   addLog(`初始生命值: ${difficulty === 4 ? 18 : 20}`, LogType.INFO);

@@ -1,0 +1,259 @@
+/* === 視覺一致性與動態回饋（覆蓋 style.css） === */
+
+/* ---------- 區塊外框 ---------- */
+section,
+.left-section,
+.side-section {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+}
+
+section h2,
+.left-section h3 {
+  color: var(--text-muted);
+  opacity: 1;
+  letter-spacing: 0.12em;
+}
+
+/* 開場：各區塊錯開淡入上浮 */
+#left-panel > *,
+#game-container > section,
+#side-panel > * {
+  animation: fx-rise var(--dur-slow) var(--ease-out) both;
+}
+#game-container > section:nth-child(2) { animation-delay: 60ms; }
+#game-container > section:nth-child(3) { animation-delay: 120ms; }
+#game-container > section:nth-child(4) { animation-delay: 180ms; }
+#game-container > section:nth-child(5) { animation-delay: 240ms; }
+#left-panel > :nth-child(2), #side-panel > :nth-child(2) { animation-delay: 120ms; }
+#left-panel > :nth-child(3) { animation-delay: 200ms; }
+
+.status-block,
+.deck-stat-item,
+.raider-slot {
+  background: var(--surface-sunken);
+  border-radius: var(--radius);
+}
+
+/* ---------- 生命與階段 ---------- */
+.life-value.critical { color: var(--red); animation: fx-heartbeat 1.1s ease-in-out infinite; }
+.life-bar { border-radius: 999px; overflow: hidden; }
+.life-bar-fill { transition: width var(--dur-slow) var(--ease-out), background var(--dur); }
+
+.phase-progress .phase-dot { transition: transform var(--dur) var(--ease-spring), box-shadow var(--dur); }
+.phase-progress .phase-dot.active {
+  transform: scale(1.35);
+  animation: fx-ring 2.4s ease-out infinite;
+}
+
+/* 損耗區的警示圖示不再無限閃爍 */
+.aging-icon { animation: none; }
+
+/* ---------- 牌堆 ---------- */
+.deck {
+  border-radius: var(--radius);
+  border-width: 1px;
+  box-shadow: var(--shadow-1), 3px 3px 0 -1px rgba(255, 255, 255, 0.06), 6px 6px 0 -2px rgba(255, 255, 255, 0.04);
+  transition: transform var(--dur) var(--ease-out), box-shadow var(--dur);
+}
+#hazard-deck { background: linear-gradient(140deg, #ff9a4a 0%, #b4492a 100%); border-color: rgba(255, 255, 255, 0.15); }
+#resolve-deck { background: linear-gradient(140deg, #35c88a 0%, #146b52 100%); border-color: rgba(255, 255, 255, 0.15); }
+#resolve-discard { background: linear-gradient(140deg, #4a5878 0%, #2a3350 100%); border-color: rgba(255, 255, 255, 0.12); }
+.deck-label, .deck-hint { color: rgba(255, 255, 255, 0.75); }
+
+/* ---------- 卡牌 ---------- */
+button.card {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+}
+
+.card {
+  border-radius: var(--radius);
+  transition: transform var(--dur) var(--ease-out), box-shadow var(--dur), opacity var(--dur), filter var(--dur);
+  -webkit-tap-highlight-color: transparent;
+}
+.card-face { border-radius: var(--radius); border-width: 1px; box-shadow: var(--shadow-1); }
+.card-inner { transition: none; }
+
+.fighting-card .card-front { background: linear-gradient(160deg, #ffffff 0%, #e3f6ec 100%); border-color: #8fd8b5; }
+.hazard-card .card-front { background: linear-gradient(160deg, #fffaf3 0%, #ffe6cc 100%); border-color: #f0b37a; }
+.aging-card .card-front { background: linear-gradient(160deg, #f7efff 0%, #e6d2fb 100%); border-color: #c39ae8; color: #3a1a5c; }
+.raider-card .card-front { background: linear-gradient(160deg, #241b4f 0%, #120d2e 100%); border-color: rgba(176, 124, 255, 0.6); color: var(--text); }
+
+/* 可以點的卡：柔和光暈 */
+.card.is-actionable { cursor: pointer; }
+.card.is-actionable .card-face { box-shadow: var(--shadow-1), 0 0 0 1px rgba(58, 209, 255, 0.5), 0 0 14px rgba(58, 209, 255, 0.28); }
+#raider-cards .card.is-actionable { animation: fx-beckon 1.8s ease-in-out infinite; }
+
+@media (hover: hover) {
+  .card.is-actionable:hover,
+  #played-cards .card:hover { transform: translateY(-6px) rotate(-1deg); }
+  .card.is-actionable:hover .card-face { box-shadow: var(--shadow-2), var(--glow-accent); }
+  .deck:hover { transform: translateY(-4px); }
+}
+.card.is-actionable:active,
+#played-cards .card:active { transform: translateY(-1px) scale(0.96); transition-duration: var(--dur-fast); }
+.card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+#played-cards .card.destroyed { opacity: 0.35; filter: grayscale(1); transform: scale(0.94); }
+#played-cards .card.selected .card-face { box-shadow: var(--glow-accent); }
+
+/* 發牌：從下方翻轉進場，--i 錯開 */
+.fx-deal {
+  animation: fx-deal var(--dur-slow) var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 90ms);
+}
+/* 當前險境：翻開 */
+.fx-reveal { animation: fx-flip var(--dur-slow) var(--ease-out) both; }
+
+/* 二選一：選中的放大、另一張淡出下沉 */
+#hazard-choice-cards .card.fx-picked { transform: scale(1.08) translateY(-6px); }
+#hazard-choice-cards .card.fx-picked .card-face { box-shadow: var(--shadow-2), var(--glow-accent); }
+#hazard-choice-cards .card.fx-dismissed { opacity: 0; transform: translateY(18px) scale(0.9) rotate(4deg); }
+
+/* ---------- 戰鬥資訊 ---------- */
+#battle-info { border-radius: var(--radius); }
+.battle-stat .value { display: inline-block; font-variant-numeric: tabular-nums; }
+#battle-difference.winning { color: var(--green); }
+#battle-difference.losing { color: var(--red); }
+.fx-turn-winning { animation: fx-glow-green 700ms var(--ease-out); }
+
+/* 數字變動時彈一下 */
+.fx-bump { animation: fx-bump 360ms var(--ease-spring); display: inline-block; }
+
+/* 扣血／回血 */
+.status-block.fx-hit { animation: fx-shake 420ms ease, fx-flash-red 600ms ease; }
+.status-block.fx-heal { animation: fx-flash-green 600ms ease; }
+.phase-block.fx-phase-change { animation: fx-flash-accent 900ms ease; }
+
+/* ---------- 按鈕 ---------- */
+.btn {
+  border-radius: 999px;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+  transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast), filter var(--dur-fast), background var(--dur);
+}
+.btn-primary { background: linear-gradient(135deg, #3ad1ff, #4f7dff); color: #04101f; }
+.btn-success { background: linear-gradient(135deg, #3ddc84, #1fae8c); color: #03170f; }
+.btn-danger { background: linear-gradient(135deg, #ff6b7a, #e0405a); color: #fff; }
+.btn-secondary, .btn:not([class*="btn-"]) { background: var(--surface-2); color: var(--text); border: 1px solid var(--line-strong); }
+@media (hover: hover) {
+  .btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.08); box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35); }
+}
+.btn:active:not(:disabled) { transform: translateY(0) scale(0.96); }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.btn:disabled { filter: grayscale(0.6); }
+
+.btn-small { border-radius: 999px; transition: background var(--dur-fast), transform var(--dur-fast); }
+.btn-small:active { transform: scale(0.95); }
+
+/* ---------- 訊息 ---------- */
+#game-message { animation: none; }
+#game-message.new-card { animation: fx-rise var(--dur) var(--ease-out); }
+
+/* ---------- 記錄 ---------- */
+.log-entry { animation: fx-slide-in var(--dur) var(--ease-out); border-radius: var(--radius-sm); }
+
+/* ---------- 彈窗 ---------- */
+.modal {
+  background: rgba(4, 7, 18, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: fx-fade var(--dur) ease both;
+}
+.modal-content {
+  background: linear-gradient(180deg, #18214a, #0f1532);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-2);
+  animation: fx-pop var(--dur-slow) var(--ease-spring) both;
+}
+/* 遊戲結束的標題要看得到 */
+#modal-game-over .modal-content h3 { display: block !important; font-size: 26px; margin-bottom: 8px; }
+.difficulty-btn {
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  color: var(--text);
+}
+@media (hover: hover) {
+  .difficulty-btn:hover { border-color: var(--accent); box-shadow: var(--glow-accent); }
+}
+
+/* ---------- 結果橫幅 ---------- */
+.fx-banner {
+  position: fixed;
+  left: 50%;
+  top: 38%;
+  z-index: 1100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 220px;
+  max-width: calc(100vw - 32px);
+  padding: 14px 28px;
+  border-radius: var(--radius-lg);
+  background: rgba(13, 20, 48, 0.92);
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow-2);
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.85);
+  transition: opacity var(--dur) ease, transform var(--dur) var(--ease-out);
+}
+.fx-banner.show { opacity: 1; transform: translate(-50%, -50%) scale(1); transition-timing-function: ease, var(--ease-spring); }
+.fx-banner strong { font-size: 26px; letter-spacing: 0.06em; }
+.fx-banner span { font-size: 14px; color: var(--text-muted); }
+.fx-banner[data-type="win"] { border-color: rgba(61, 220, 132, 0.6); box-shadow: var(--shadow-2), 0 0 30px rgba(61, 220, 132, 0.25); }
+.fx-banner[data-type="win"] strong { color: var(--green); }
+.fx-banner[data-type="lose"] { border-color: rgba(255, 90, 106, 0.6); box-shadow: var(--shadow-2), 0 0 30px rgba(255, 90, 106, 0.25); }
+.fx-banner[data-type="lose"] strong { color: var(--red); }
+.fx-banner[data-type="phase"] strong { color: var(--accent); }
+
+/* ---------- 關鍵影格 ---------- */
+@keyframes fx-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes fx-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fx-pop { from { opacity: 0; transform: translateY(10px) scale(0.92); } to { opacity: 1; transform: none; } }
+@keyframes fx-slide-in { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
+@keyframes fx-deal {
+  from { opacity: 0; transform: translateY(40px) rotateY(75deg) scale(0.85); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fx-flip {
+  0% { opacity: 0; transform: perspective(600px) rotateY(-90deg) scale(0.9); }
+  60% { opacity: 1; transform: perspective(600px) rotateY(10deg) scale(1.03); }
+  100% { transform: none; }
+}
+@keyframes fx-bump { 0% { transform: scale(1); } 40% { transform: scale(1.28); } 100% { transform: scale(1); } }
+@keyframes fx-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(2px); }
+}
+@keyframes fx-flash-red { 0% { box-shadow: inset 0 0 0 2px rgba(255, 90, 106, 0.9), 0 0 24px rgba(255, 90, 106, 0.45); } 100% { box-shadow: none; } }
+@keyframes fx-flash-green { 0% { box-shadow: inset 0 0 0 2px rgba(61, 220, 132, 0.9), 0 0 24px rgba(61, 220, 132, 0.45); } 100% { box-shadow: none; } }
+@keyframes fx-flash-accent { 0% { box-shadow: inset 0 0 0 2px rgba(58, 209, 255, 0.9), 0 0 28px rgba(58, 209, 255, 0.4); } 100% { box-shadow: none; } }
+@keyframes fx-glow-green { 0% { box-shadow: 0 0 0 2px rgba(61, 220, 132, 0.9), 0 0 26px rgba(61, 220, 132, 0.5); } 100% { box-shadow: none; } }
+@keyframes fx-ring { 0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.45); } 70%, 100% { box-shadow: 0 0 0 8px rgba(255, 255, 255, 0); } }
+@keyframes fx-heartbeat { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.12); } 30% { transform: scale(1); } }
+@keyframes fx-beckon { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+
+/* 減少動態：拿掉循環與位移，保留顏色變化 */
+@media (prefers-reduced-motion: reduce) {
+  .life-value.critical,
+  .phase-progress .phase-dot.active,
+  #raider-cards .card.is-actionable { animation: none; }
+  .card.fx-dismissed { transform: none; }
+  .fx-banner, .fx-banner.show { transform: translate(-50%, -50%); }
+}
